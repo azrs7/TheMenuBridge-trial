@@ -48,5 +48,7 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
   } catch (error) {
     console.error('[menu] Failed to load menu from Supabase:', error)
     return { status: 'error' }
+    
+    throw new Error(`真实错误原因是: ${error?.message || '未知错误，请检查Vercel环境变量'}`)
   }
 }
