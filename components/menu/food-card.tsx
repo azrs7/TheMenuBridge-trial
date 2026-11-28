@@ -56,8 +56,9 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
             <h3 className="text-xs sm:text-sm font-black text-[#023820] leading-snug line-clamp-1 group-hover:text-[#EE3F24] transition-colors">
               {item.name}
             </h3>
-            {item.category && (
-              <p className="text-[10px] text-[#EE3F24] font-bold line-clamp-1 leading-tight mt-0.5">{item.category}</p>
+              <p className="text-[#EE3F24] font-bold">
+                {lang === 'zh' ? (item.name_zh || item.name) : (item.name_en || item.name)}
+              </p>
             )}
             {desc && <p className="text-[11px] text-[#023820]/75 line-clamp-2 mt-0.5 leading-tight font-medium">{desc}</p>}
           </div>
