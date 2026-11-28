@@ -80,6 +80,8 @@ export function groupCategory(category: string | null): Exclude<CategoryId, 'all
 
 export function mapMenuRow(row: MenuItemRow): MenuItem {
   const name = clean(row.dish_name_exact) ?? '—'
+  const name_en = clean (row.name_en) ?? '-'
+  const name_zh = clean (row.name_zh) ?? '-'
   const optionPrice = toNumber(row.price_option)
   const photo = clean(row.photo_url)
 
@@ -88,8 +90,8 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     categoryId: groupCategory(row.category),
     category: clean(row.category) ?? '',
     name,
-    name_en = row.name_en,
-    name_zh = row.name_zh,
+    name_en = name_en
+    name_zh = name_zh,
     price: toNumber(row.price),
     priceOption: optionPrice !== null ? { label: clean(row.price_option_label) ?? '', price: optionPrice } : null,
     priceNote: clean(row.price_note),
