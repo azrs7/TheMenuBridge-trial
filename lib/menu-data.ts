@@ -44,8 +44,11 @@ export type MenuItem = {
   categoryId: Exclude<CategoryId, 'all'>
   /** Original free-text category from Supabase, shown for context because dish names repeat across categories. */
   category: string
-  /** Always the original `dish_name_exact`; never translated. */
+  //original name
   name: string
+  //translated name
+  name_en: string| null
+  name_zh: string| null
   price: number | null
   priceOption: { label: string; price: number } | null
   priceNote: string | null
