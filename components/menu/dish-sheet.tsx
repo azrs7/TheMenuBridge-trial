@@ -77,7 +77,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 <h3 id="modal-dish-name" className="text-lg font-black text-[#023820] leading-snug">
                   {item.name}
                 </h3>
-                {item.category && <p className="text-xs text-[#EE3F24] font-bold mt-0.5">{item.category}</p>}
+                  {lang === 'zh' && item.name_zh && <span className="text-sm ml-2 text-[#EE3F24]">({item.name_zh})</span>}
+                  {lang === 'en' && item.name_en && <span className="text-sm ml-2 text-[#EE3F24]">({item.name_en})</span>}
               </div>
               <div className="flex flex-col items-end">
                 <span className="text-lg font-black text-[#EE3F24] whitespace-nowrap">{getPrimaryPrice(item, t)}</span>
