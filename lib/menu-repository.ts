@@ -26,6 +26,8 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
     if (restaurantError || !restaurant) {
       console.error('Errors:', restaurantError)
       return { status: 'not-found', slug }
+      
+      throw new Error(`查询餐厅失败! 数据库返回: ${JSON.stringify(restaurantError)}`)
     }
 
     // menu inquiries
@@ -48,7 +50,6 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
   } catch (error) {
     console.error('[menu] Failed to load menu from Supabase:', error)
     return { status: 'error' }
-    
-    throw new Error(`真实错误原因是: ${error?.message || '未知错误，请检查Vercel环境变量'}`)
+    throw new Error(`数据库连接或代码报错: ${error.message}`)
   }
 }
