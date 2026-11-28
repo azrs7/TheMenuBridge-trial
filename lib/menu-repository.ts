@@ -1,6 +1,6 @@
 import 'server-only'
 import { createServerSupabase } from './supabase/server'
-import { MENU_ITEM_COLUMNS, mapMenuRow, slugify, type MenuItemRow } from './menu-mapper'
+import { MENU_ITEM_COLUMNS, mapMenuRow, type MenuItemRow } from './menu-mapper'
 import { CATEGORY_ORDER, type MenuItem, type Restaurant } from './menu-data'
 
 export type MenuResult =
@@ -9,15 +9,16 @@ export type MenuResult =
   | { status: 'not-found'; slug: string }
   | { status: 'error' }
 
-type Supabase = ReturnType<typeof createServerSupabase>
-
-export async function loadMenu(slug: string | null): Promise<MenuResult> {
+export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
   try {
-    if (!slug) return { status: 'missing-restaurant' }
+    // 1. 如果 URL 里没带 restaurant 参数，直接返回缺失错误
+    if (!slug) {
+      return { status: 'missing-restaurant' }
+    }
 
-    const supabase = createServerSupabase(
-    
-    //restaurant
+    const supabase = createServerSupabase()
+
+    // restaurant inquiries
     const { data: restaurant, error: restaurantError } = await supabase
       .from('restaurants')
       .select('*')
@@ -26,8 +27,8 @@ export async function loadMenu(slug: string | null): Promise<MenuResult> {
     if (restaurantError || !restaurant) {
       return { status: 'not-found', slug }
     }
-    
-    //menu
+
+    // menu inquiries
     const { data, error } = await supabase
       .from('menu_items')
       .select(MENU_ITEM_COLUMNS)
@@ -37,9 +38,12 @@ export async function loadMenu(slug: string | null): Promise<MenuResult> {
 
     const items = (data ?? []).map(mapMenuRow)
     items.sort((a, b) => CATEGORY_ORDER.indexOf(a.categoryId) - CATEGORY_ORDER.indexOf(b.categoryId))
-    return { status: 'ok', 
-    restaurant: { slug: restaurant.slug, name: restaurant.name }, 
-    items 
+
+    // return
+    return {
+      status: 'ok',
+      restaurant: { slug: restaurant.slug, name: restaurant.name },
+      items,
     }
   } catch (error) {
     console.error('[menu] Failed to load menu from Supabase:', error)
