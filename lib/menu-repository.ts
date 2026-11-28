@@ -11,7 +11,6 @@ export type MenuResult =
 
 export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
   try {
-    // 1. 如果 URL 里没带 restaurant 参数，直接返回缺失错误
     if (!slug) {
       return { status: 'missing-restaurant' }
     }
