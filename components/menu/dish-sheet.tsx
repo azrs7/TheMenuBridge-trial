@@ -52,14 +52,14 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
           onClick={onClose}
           aria-label="Close"
           tabIndex={open ? 0 : -1}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#023820]/10 hover:bg-[#EE3F24] hover:text-white flex items-center justify-center font-bold text-sm transition"
+          className="absolute top-2 right-4 w-8 h-8 rounded-full bg-[#023820]/10 hover:bg-[#EE3F24] hover:text-white flex items-center justify-center font-bold text-sm transition"
         >
           ✕
         </button>
 
         {item && (
           <>
-            <div className="relative w-full h-40 rounded-2xl overflow-hidden bg-[#023820]/10 mb-3 shadow-inner">
+            <div className="relative w-full h-40 mt-4 rounded-2xl overflow-hidden bg-[#023820]/10 mb-3 shadow-inner">
               <img
                 src={item.image || '/placeholder.svg'}
                 alt={item.name}
