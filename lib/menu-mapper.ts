@@ -88,6 +88,8 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     categoryId: groupCategory(row.category),
     category: clean(row.category) ?? '',
     name,
+    name_en = row.name_en,
+    name_zh = row.name_zh,
     price: toNumber(row.price),
     priceOption: optionPrice !== null ? { label: clean(row.price_option_label) ?? '', price: optionPrice } : null,
     priceNote: clean(row.price_note),
