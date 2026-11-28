@@ -57,7 +57,7 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
               {item.name}
             </h3>
             {(lang === 'zh' && item.name_zh) || (lang === 'en' && item.name_en) ? (
-              <p className="text-[#EE3F24] font-bold text-[11px] mb-1 italic">
+              <p className="text-[#EE3F24] font-bold text-[11px] mb-1">
                 {lang === 'zh' ? item.name_zh : item.name_en}
               </p>
             ) : null}
