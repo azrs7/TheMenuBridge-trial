@@ -2,14 +2,17 @@ import { MenuApp } from '@/components/menu/menu-app'
 import { MenuStatus } from '@/components/menu/menu-status'
 import { loadMenu } from '@/lib/menu-repository'
 
+type SearchParams = Promise<{ [key:string]: string | string[] | undefined }>
+
 function first(param: string | string[] | undefined): string | undefined {
   if (Array.isArray(param)) return param[0]
   return param
 }
 
-function sanitizeTable(tableStr: string | undefined): string | undefined {
-  if (!tableStr) return undefined
-  return tableStr.trim().replace(/[^a-zA-Z0-9-]/g, '')
+function sanitizeTable(tableStr: string | undefined): string | null {
+  if (!tableStr) return null
+  const cleaned = tableStr.trim().replace(/[^a-zA-Z0-9-]/g, '')
+  return cleaned || null
 }
 
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
