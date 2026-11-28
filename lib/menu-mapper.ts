@@ -21,7 +21,7 @@ export type MenuItemRow = {
 }
 
 export const MENU_ITEM_COLUMNS =
-  'id,restaurant,category,dish_name_exact,name_en,name_zhprice,price_option,price_option_label,price_note,halal_tag,allergens_ingredients,desc_bm,desc_en,desc_zh,photo_url,sold_out'
+  'id,restaurant,category,dish_name_exact,name_en,name_zh,price,price_option,price_option_label,price_note,halal_tag,allergens_ingredients,desc_bm,desc_en,desc_zh,photo_url,sold_out'
 
 export const PLACEHOLDER_IMAGE = '/images/menu/placeholder.svg'
 
