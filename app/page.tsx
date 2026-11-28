@@ -1,5 +1,5 @@
-import MenuApp from '@/components/menu/menu-app'
-import MenuStatus from '@/components/menu/menu-status'
+import { MenuApp } from '@/components/menu/menu-app'
+import { MenuStatus } from '@/components/menu/menu-status'
 import { loadMenu } from '@/lib/menu-repository'
 
 function first(param: string | string[] | undefined): string | undefined {
