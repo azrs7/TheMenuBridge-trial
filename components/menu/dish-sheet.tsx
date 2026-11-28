@@ -59,7 +59,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
         {item && (
           <>
-            <div className="relative w-full h-40 mt-4 rounded-2xl overflow-hidden bg-[#023820]/10 mb-3 shadow-inner">
+            <div className="relative w-full h-42 mt-4 rounded-2xl overflow-hidden bg-[#023820]/10 mb-3 shadow-inner">
               <img
                 src={item.image || '/placeholder.svg'}
                 alt={item.name}
