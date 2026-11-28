@@ -24,6 +24,7 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
       .eq('slug', slug)
       .single()
     if (restaurantError || !restaurant) {
+      console.error('Errors:', restaurantError)
       return { status: 'not-found', slug }
     }
 
@@ -31,7 +32,7 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
     const { data, error } = await supabase
       .from('menu_items')
       .select(MENU_ITEM_COLUMNS)
-      .eq('restaurant', restaurant.name)
+      .eq('restaurant', restaurant.restaurant)
       .returns<MenuItemRow[]>()
     if (error) throw error
 
@@ -41,7 +42,7 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
     // return
     return {
       status: 'ok',
-      restaurant: { slug: restaurant.slug, name: restaurant.name },
+      restaurant: { slug: restaurant.slug, name: restaurant.restaurant },
       items,
     }
   } catch (error) {

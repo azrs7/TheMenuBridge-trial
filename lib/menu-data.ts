@@ -56,7 +56,7 @@ export type MenuItem = {
   soldOut: boolean
 }
 
-export type Restaurant = { slug: string; name: string }
+export type Restaurant = { slug: string; restaurant: string }
 
 export const LANGUAGES: { code: Lang; label: string }[] = [
   { code: 'en', label: 'EN' },
