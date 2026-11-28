@@ -1,0 +1,223 @@
+'use client'
+
+import { useCallback, useMemo, useRef, useState } from 'react'
+import {
+  CATEGORY_ORDER,
+  TRANSLATIONS,
+  fillTemplate,
+  type CategoryId,
+  type Lang,
+  type MenuItem,
+  type Restaurant,
+} from '@/lib/menu-data'
+import { MenuHeader } from './menu-header'
+import { CategorySidebar } from './category-sidebar'
+import { FoodCard } from './food-card'
+import { DishSheet } from './dish-sheet'
+import { CategoryIcon } from './category-icon'
+
+type Props = {
+  restaurant: Restaurant
+  items: MenuItem[]
+  table: string | null
+}
+
+export function MenuApp({ restaurant, items, table }: Props) {
+  const [lang, setLang] = useState<Lang>('en')
+  const [activeId, setActiveId] = useState<CategoryId>('all')
+  const [search, setSearch] = useState('')
+  const [fullFrame, setFullFrame] = useState(false)
+  const [selected, setSelected] = useState<MenuItem | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [toastVisible, setToastVisible] = useState(false)
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const scrollRef = useRef<HTMLElement>(null)
+
+  const t = TRANSLATIONS[lang]
+  const query = search.trim().toLowerCase()
+
+  const categoryIds = useMemo<CategoryId[]>(() => {
+    const present = new Set(items.map((item) => item.categoryId))
+    return ['all', ...CATEGORY_ORDER.filter((id) => present.has(id))]
+  }, [items])
+
+  const searchIndex = useMemo(
+    () =>
+      new Map(
+        items.map((item) => [
+          item.id,
+          [item.name, item.category, item.descriptions.en, item.descriptions.bm, item.descriptions.zh]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase(),
+        ]),
+      ),
+    [items],
+  )
+
+  const filtered = useMemo(
+    () =>
+      items.filter((item) => {
+        if (activeId !== 'all' && item.categoryId !== activeId) return false
+        if (!query) return true
+        return searchIndex.get(item.id)?.includes(query) ?? false
+      }),
+    [items, activeId, query, searchIndex],
+  )
+
+  const allHalal = items.length > 0 && items.every((item) => item.halal?.toLowerCase() === 'halal')
+
+  const selectCategory = (id: CategoryId) => {
+    setActiveId(id)
+    setSearch('')
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openDish = (item: MenuItem) => {
+    setSelected(item)
+    setSheetOpen(true)
+  }
+
+  const closeDish = useCallback(() => setSheetOpen(false), [])
+
+  const callStaff = () => {
+    setToastVisible(true)
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToastVisible(false), 3000)
+  }
+
+  const categoryDesc = query
+    ? `Showing results for "${query}"`
+    : activeId === 'all'
+      ? t.allMenuDesc
+      : `${t.categories[activeId]} selection`
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-start p-0 sm:p-4">
+      <div className="w-full max-w-md my-2 px-3 items-center justify-between text-xs text-[#023820] opacity-80 hidden sm:flex">
+        <div className="flex items-center gap-1.5 font-medium">
+          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>Menu Bridge Mobile Preview</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setFullFrame((v) => !v)}
+          className="px-2.5 py-1 rounded-md bg-[#FFEFCB] hover:bg-[#F9A11B] text-[#023820] font-semibold transition border border-[#023820]/10"
+        >
+          {fullFrame ? 'Phone Size View' : 'Toggle Full / Phone Width'}
+        </button>
+      </div>
+
+      <main
+        className={`w-full ${fullFrame ? 'max-w-3xl' : 'max-w-md'} bg-[#FFF4E6] sm:rounded-3xl sm:shadow-2xl overflow-hidden h-dvh sm:h-[844px] flex flex-col relative border-0 sm:border-4 sm:border-[#023820]/15`}
+      >
+        <MenuHeader
+          t={t}
+          restaurantName={restaurant.name}
+          table={table}
+          lang={lang}
+          onLangChange={setLang}
+          search={search}
+          onSearchChange={setSearch}
+        />
+
+        <div className="bg-[#FFEFCB] border-b border-[#F9A11B]/30 px-3 py-1.5 flex items-center justify-between text-[11px] text-[#023820] font-semibold">
+          <div className="flex items-center gap-1.5 overflow-hidden">
+            <span className="bg-[#EE3F24] text-white text-[10px] px-1.5 py-0.5 rounded-md uppercase font-bold tracking-wider flex-shrink-0">
+              {"Chef's Pick"}
+            </span>
+            <span className="truncate">{t.bannerText}</span>
+          </div>
+          {allHalal && <span className="text-[#EE3F24] font-bold flex-shrink-0 ml-1">100% Halal</span>}
+        </div>
+
+        <div className="flex-1 flex overflow-hidden relative min-h-0">
+          <CategorySidebar t={t} categoryIds={categoryIds} activeId={activeId} onSelect={selectCategory} />
+
+          <section
+            ref={scrollRef}
+            aria-labelledby="current-category-title"
+            className="flex-1 bg-[#FFF4E6] overflow-y-auto px-3 py-3 flex flex-col gap-3"
+          >
+            <div className="flex items-center justify-between pb-1 border-b border-[#023820]/10">
+              <div>
+                <h2 id="current-category-title" className="text-base font-extrabold text-[#023820] flex items-center gap-1.5">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#FFEFCB] text-[#023820] border border-[#023820]/15 p-1">
+                    <CategoryIcon id={activeId} className="w-4 h-4" />
+                  </span>
+                  <span>{t.categories[activeId]}</span>
+                </h2>
+                <p className="text-[11px] text-[#023820]/70 font-medium">{categoryDesc}</p>
+              </div>
+              <span className="text-[11px] bg-[#FFEFCB] text-[#023820] font-bold px-2 py-0.5 rounded-full border border-[#023820]/15 whitespace-nowrap">
+                {t.itemsCount.replace('{count}', String(filtered.length))}
+              </span>
+            </div>
+
+            {filtered.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                {filtered.map((item) => (
+                  <FoodCard key={item.id} item={item} lang={lang} t={t} onOpen={openDish} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="w-16 h-16 rounded-full bg-[#FFEFCB] flex items-center justify-center text-2xl mb-2 text-[#023820]" aria-hidden="true">
+                  🔍
+                </div>
+                <h3 className="text-sm font-bold text-[#023820]">{t.emptyTitle}</h3>
+                <p className="text-xs text-[#023820]/70 mt-1 max-w-[200px]">{t.emptyDesc}</p>
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="mt-3 px-3 py-1.5 rounded-lg bg-[#EE3F24] text-white text-xs font-bold shadow hover:bg-[#EE3F24]/90"
+                >
+                  Reset Filter
+                </button>
+              </div>
+            )}
+
+            <footer className="mt-4 pt-4 border-t border-[#023820]/10 text-center text-xs text-[#023820]/60 pb-6 flex flex-col items-center gap-1">
+              <div className="flex items-center gap-1 font-semibold text-[#023820]">
+                <span>{restaurant.name}</span>
+              </div>
+              <p className="text-[11px]">All prices are nett in Malaysian Ringgit (RM).</p>
+              <p className="text-[10px] text-[#023820]/50">Need assistance? Please wave to our floor staff.</p>
+            </footer>
+          </section>
+        </div>
+
+        <div className="absolute bottom-3 right-3 z-20">
+          <button
+            type="button"
+            onClick={callStaff}
+            className="flex items-center gap-1.5 bg-[#023820] text-[#FFEFCB] hover:bg-[#EE3F24] px-3 py-2 rounded-full shadow-lg border border-[#F9A11B]/40 text-xs font-bold transition transform active:scale-95"
+          >
+            <svg className="w-4 h-4 text-[#F9A11B]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              />
+            </svg>
+            <span>{t.callStaff}</span>
+          </button>
+        </div>
+
+        <DishSheet item={selected} open={sheetOpen} lang={lang} t={t} onClose={closeDish} />
+
+        <div
+          role="status"
+          aria-live="polite"
+          className={`${toastVisible ? 'flex' : 'hidden'} fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-[#023820] text-[#FFEFCB] px-4 py-2.5 rounded-2xl shadow-xl border border-[#F9A11B] items-center gap-2 text-xs font-bold transition whitespace-nowrap`}
+        >
+          <span className="text-base" aria-hidden="true">
+            🛎️
+          </span>
+          <span>{table ? fillTemplate(t.toastStaff, { table }) : t.toastStaffNoTable}</span>
+        </div>
+      </main>
+    </div>
+  )
+}

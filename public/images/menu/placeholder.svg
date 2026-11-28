@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Photo coming soon">
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2" fill="#F9A11B" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="400" fill="#FFEFCB"/>
+  <rect width="400" height="400" fill="url(#dots)"/>
+  <circle cx="200" cy="190" r="92" fill="#FFF4E6" stroke="#F9A11B" stroke-width="6"/>
+  <g fill="#EE3F24" transform="translate(128 118) scale(6)">
+    <path d="M4 19h16v2H4zM4 15c0-4.42 3.58-8 8-8s8 3.58 8 8v2H4v-2zm8-6a5.98 5.98 0 00-5.66 4h11.32A5.98 5.98 0 0012 9zm0-5c.83 0 1.5-.67 1.5-1.5S12.83 1 12 1s-1.5.67-1.5 1.5S11.17 4 12 4z"/>
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="3" fill="#023820" opacity="0.7">MENU BRIDGE</text>
+</svg>

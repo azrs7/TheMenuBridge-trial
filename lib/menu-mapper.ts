@@ -1,0 +1,106 @@
+import type { CategoryId, MenuItem } from './menu-data'
+
+export type MenuItemRow = {
+  id: string
+  restaurant: string | null
+  category: string | null
+  dish_name_exact: string | null
+  price: number | string | null
+  price_option: number | string | null
+  price_option_label: string | null
+  price_note: string | null
+  halal_tag: string | null
+  allergens_ingredients: string | null
+  desc_bm: string | null
+  desc_en: string | null
+  desc_zh: string | null
+  photo_url: string | null
+  sold_out: boolean | null
+}
+
+export const MENU_ITEM_COLUMNS =
+  'id,restaurant,category,dish_name_exact,price,price_option,price_option_label,price_note,halal_tag,allergens_ingredients,desc_bm,desc_en,desc_zh,photo_url,sold_out'
+
+export const PLACEHOLDER_IMAGE = '/images/menu/placeholder.svg'
+
+const CATEGORY_GROUPS: Record<string, Exclude<CategoryId, 'all' | 'others'>> = {
+  roti: 'roti',
+  'roti canai': 'roti',
+  capati: 'roti',
+  naan: 'roti',
+  tosai: 'roti',
+  thosai: 'roti',
+  'bombay toast': 'roti',
+  'nasi goreng': 'rice',
+  'nasi lemak': 'rice',
+  'nasi briyani': 'rice',
+  'nasi campur': 'rice',
+  'mee / bihun / kuey teow': 'noodles',
+  'mee / bee hoon': 'noodles',
+  maggi: 'noodles',
+  ayam: 'mains',
+  'daging / sotong / udang': 'mains',
+  ikan: 'mains',
+  telur: 'mains',
+  tandoori: 'mains',
+  sup: 'soups',
+  tomyam: 'soups',
+  sayur: 'vegetables',
+  minuman: 'beverages',
+  'minuman special': 'beverages',
+  'fresh juice': 'beverages',
+  'shake drinks': 'beverages',
+}
+
+/** Generated photos are reused only for dishes they genuinely depict (exact name match). */
+const MATCHED_IMAGES: Record<string, string> = {
+  'NASI LEMAK BIASA': '/images/menu/nasi-lemak.png',
+  'NASI GORENG KAMPUNG': '/images/menu/nasi-goreng.png',
+  'TEH O AIS LIMAU': '/images/menu/iced-lemon-tea.png',
+  'TEH / KOPI TARIK': '/images/menu/teh-tarik.png',
+}
+
+const clean = (value: string | null | undefined) => {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : null
+}
+
+const toNumber = (value: number | string | null) => {
+  if (value === null || value === '') return null
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+export function groupCategory(category: string | null): Exclude<CategoryId, 'all'> {
+  if (!category) return 'others'
+  return CATEGORY_GROUPS[category.trim().toLowerCase().replace(/\s+/g, ' ')] ?? 'others'
+}
+
+export function mapMenuRow(row: MenuItemRow): MenuItem {
+  const name = clean(row.dish_name_exact) ?? '—'
+  const optionPrice = toNumber(row.price_option)
+  const photo = clean(row.photo_url)
+
+  return {
+    id: row.id,
+    categoryId: groupCategory(row.category),
+    category: clean(row.category) ?? '',
+    name,
+    price: toNumber(row.price),
+    priceOption: optionPrice !== null ? { label: clean(row.price_option_label) ?? '', price: optionPrice } : null,
+    priceNote: clean(row.price_note),
+    descriptions: { en: clean(row.desc_en), bm: clean(row.desc_bm), zh: clean(row.desc_zh) },
+    halal: clean(row.halal_tag),
+    allergens: clean(row.allergens_ingredients),
+    image: photo ?? MATCHED_IMAGES[name.toUpperCase()] ?? PLACEHOLDER_IMAGE,
+    soldOut: row.sold_out === true,
+  }
+}
+
+export function slugify(name: string) {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
