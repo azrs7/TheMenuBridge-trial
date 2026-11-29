@@ -9,7 +9,7 @@ import {
   type MenuItem,
   type Translation,
 } from '@/lib/menu-data'
-import { useCart } from './cart/cart-context' // 👈 引入购物车钩子
+import { useCart } from './cart/cart-context' 
 
 type Props = {
   item: MenuItem | null
@@ -20,13 +20,9 @@ type Props = {
 }
 
 export function DishSheet({ item, open, lang, t, onClose }: Props) {
-  // 👇 引入加入购物车的方法
   const { addToCart } = useCart()
-  
-  // 👇 记录顾客选择的选项
   const [selectedOption, setSelectedOption] = useState('')
 
-  // 关闭弹窗的快捷键和重置逻辑
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -36,7 +32,6 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  // 每次打开新的菜，把选项清空
   useEffect(() => {
     setSelectedOption('')
   }, [item])
@@ -44,7 +39,6 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   const desc = item ? getDescription(item, lang) : ''
   const optionPrice = item ? getOptionPrice(item) : null
 
-  // 👇 点击加入购物车的逻辑
   const handleAddToCart = () => {
     if (!item) return
     addToCart({
@@ -53,8 +47,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
       price: getPrimaryPrice(item, t),
       qty: 1,
     })
-    onClose() // 加入后关闭弹窗
-    alert(lang === 'zh' ? '已加入订单！' : 'Added to order!') // 弹个提示
+    onClose() 
+    alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
   }
 
   return (
@@ -196,6 +190,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
           disabled={!item || item.soldOut}
           tabIndex={open ? 0 : -1}
           className="w-full py-2.5 rounded-xl bg-[#EE3F24] hover:bg-[#EE3F24]/90 text-white font-extrabold text-sm shadow-md transition transform active:scale-[0.98]"
+        >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
