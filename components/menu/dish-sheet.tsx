@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   getDescription,
   getOptionPrice,
@@ -9,6 +9,7 @@ import {
   type MenuItem,
   type Translation,
 } from '@/lib/menu-data'
+import { useCart } from './cart/cart-context' // 👈 引入购物车钩子
 
 type Props = {
   item: MenuItem | null
@@ -19,6 +20,13 @@ type Props = {
 }
 
 export function DishSheet({ item, open, lang, t, onClose }: Props) {
+  // 👇 引入加入购物车的方法
+  const { addToCart } = useCart()
+  
+  // 👇 记录顾客选择的选项
+  const [selectedOption, setSelectedOption] = useState('')
+
+  // 关闭弹窗的快捷键和重置逻辑
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -28,8 +36,26 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
+  // 每次打开新的菜，把选项清空
+  useEffect(() => {
+    setSelectedOption('')
+  }, [item])
+
   const desc = item ? getDescription(item, lang) : ''
   const optionPrice = item ? getOptionPrice(item) : null
+
+  // 👇 点击加入购物车的逻辑
+  const handleAddToCart = () => {
+    if (!item) return
+    addToCart({
+      name: item.name,
+      option: selectedOption || 'Normal',
+      price: getPrimaryPrice(item, t),
+      qty: 1,
+    })
+    onClose() // 加入后关闭弹窗
+    alert(lang === 'zh' ? '已加入订单！' : 'Added to order!') // 弹个提示
+  }
 
   return (
     <div
@@ -77,8 +103,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 <h3 id="modal-dish-name" className="text-lg font-black text-[#023820] leading-snug">
                   {item.name}
                 </h3>
-                  {lang === 'zh' && item.name_zh && <span className="text-[#EE3F24] font-black text-sm">{item.name_zh}</span>}
-                  {lang === 'en' && item.name_en && <span className="text-[#EE3F24] font-black text-sm">{item.name_en}</span>}
+                {lang === 'zh' && item.name_zh && <span className="text-[#EE3F24] font-black text-sm">{item.name_zh}</span>}
+                {lang === 'en' && item.name_en && <span className="text-[#EE3F24] font-black text-sm">{item.name_en}</span>}
               </div>
               <div className="flex flex-col items-end">
                 <span className="text-lg font-black text-[#EE3F24] whitespace-nowrap">{getPrimaryPrice(item, t)}</span>
@@ -118,35 +144,61 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2 text-[11px] mb-4">
-              <div className="bg-white/60 p-2 rounded-lg border border-[#023820]/10 flex items-center gap-2">
-                <span className="text-base" aria-hidden="true">
-                  🌿
-                </span>
-                <div>
-                  <div className="font-bold text-[#023820]">{t.prepTitle}</div>
-                  <div className="text-[#023820]/70">{t.prepVal}</div>
+            {item.categoryId === 'noodles' && (
+              <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-4">
+                <h4 className="font-bold text-[#023820] text-sm mb-2">选择面条种类 (Choose Noodles)</h4>
+                <div className="flex flex-wrap gap-2">
+                  {['Maggi', 'Mihun', 'Kuey Teow'].map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setSelectedOption(opt)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                        selectedOption === opt
+                          ? 'bg-[#EE3F24] text-white border-transparent'
+                          : 'bg-transparent text-[#023820] border-[#023820]/20 hover:border-[#EE3F24]'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <div className="bg-white/60 p-2 rounded-lg border border-[#023820]/10 flex items-center gap-2">
-                <span className="text-base" aria-hidden="true">
-                  🍽️
-                </span>
-                <div className="min-w-0">
-                  <div className="font-bold text-[#023820]">{t.categoryTitle}</div>
-                  <div className="text-[#023820]/70 truncate">{item.category || t.categories[item.categoryId]}</div>
+            )}
+
+            {item.categoryId === 'beverages' && (
+              <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-4">
+                <h4 className="font-bold text-[#023820] text-sm mb-2">选择温度 (Choose Temperature)</h4>
+                <div className="flex flex-wrap gap-2">
+                  {['Hot 热', 'Cold 冷'].map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setSelectedOption(opt)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                        selectedOption === opt
+                          ? 'bg-[#EE3F24] text-white border-transparent'
+                          : 'bg-transparent text-[#023820] border-[#023820]/20 hover:border-[#EE3F24]'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
           </>
         )}
 
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleAddToCart}
+          disabled={!item || item.soldOut}
           tabIndex={open ? 0 : -1}
           className="w-full py-2.5 rounded-xl bg-[#EE3F24] hover:bg-[#EE3F24]/90 text-white font-extrabold text-sm shadow-md transition transform active:scale-[0.98]"
-        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
           {t.cartAddButton}
         </button>
       </div>
