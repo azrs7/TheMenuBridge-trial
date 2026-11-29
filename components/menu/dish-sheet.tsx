@@ -147,7 +147,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
           tabIndex={open ? 0 : -1}
           className="w-full py-2.5 rounded-xl bg-[#EE3F24] hover:bg-[#EE3F24]/90 text-white font-extrabold text-sm shadow-md transition transform active:scale-[0.98]"
         >
-          {t.backToMenu}
+          {t.cartAddButton}
         </button>
       </div>
     </div>
