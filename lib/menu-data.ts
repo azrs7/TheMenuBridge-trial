@@ -42,6 +42,7 @@ export type Translation = {
   cartClose: string
   cartAddButton: string
   cartAddedToast: string
+  cartGuide: string
 }
 
 export type MenuItem = {
@@ -125,6 +126,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     cartClose: 'Close & Show Staff',
     cartAddButton: 'Add to Cart',
     cartAddedToast: 'Added to cart!',
+    cartGuide: 'Please wave to the staff and show this order list.',
   },
   bm: {
     tableInfo: 'Meja {table} • Makan Sini',
@@ -167,6 +169,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     cartClose: 'Tutup & Tunjuk Pelayan',
     cartAddButton: 'Tambah ke Troli',
     cartAddedToast: 'Ditambah ke troli!',
+    cartGuide: 'Sila lamba pelayan dan tunjukkan senarai pesanan ini.',
   },
   zh: {
     tableInfo: '{table}号桌 • 堂食',
@@ -209,6 +212,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     cartClose: '关闭并展示给服务员',
     cartAddButton: '加入订单',
     cartAddedToast: '已加入订单！',
+    cartGuide: '请向服务员挥手并出示此订单列表。',
   },
 }
 
