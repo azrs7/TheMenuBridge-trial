@@ -11,11 +11,11 @@ type Props = {
 }
 
 export function CartSheet({ open, onClose, lang, t }: Props) {
-  const { cart, clearCart, updateQty, removeFromCart} = useCart()
+  const { cart, clearCart, updateQty, removeFromCart } = useCart()
 
   const total = cart.reduce((sum, item) => {
     const priceNum = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0
-    return sum + (priceNum * item.qty) 
+    return sum + priceNum * item.qty
   }, 0)
 
   return (
@@ -26,7 +26,6 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
       }}
     >
       <div className="sheet-panel w-full max-w-md bg-[#FFEFCB] rounded-t-3xl max-h-[85vh] overflow-y-auto shadow-2xl flex flex-col p-4 relative text-[#023820]">
-        
         <div className="w-12 h-1.5 bg-[#023820]/20 rounded-full mx-auto mb-3" />
 
         <div className="flex justify-between items-center mb-4">
@@ -36,15 +35,14 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
           </button>
         </div>
 
-        {length === 0 ? (
+        {cart.length === 0 ? (
           <p className="text-center text-sm text-[#023820]/60 py-10">
             {t.cartEmpty}
           </p>
         ) : (
-                    <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+          <div className="flex-1 overflow-y-auto space-y-3 mb-4">
             {cart.map((item) => (
               <div key={item.id} className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 flex flex-col gap-2 relative">
-                {/* 右上角删除按钮 */}
                 <button
                   onClick={() => removeFromCart(item.id)}
                   className="absolute top-2 right-2 text-red-500 hover:bg-red-50 rounded-full w-6 h-6 flex items-center justify-center text-xs border border-red-200 transition"
@@ -59,8 +57,7 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
                     <p className="text-xs text-[#EE3F24] font-semibold">{item.option}</p>
                   )}
                 </div>
-
-                {/*Base price, Quantity Controling*/}
+                
                 <div className="flex items-center justify-between mt-1 border-t border-[#023820]/5 pt-2">
                   <p className="font-black text-sm text-[#EE3F24]">{item.price}</p>
                   
@@ -94,11 +91,10 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
               {t.cartClear}
             </button>
           )}
-          <button onClick={onClose} className="flex-1 py-3 bg-[#EE3F24] text-[#FFEFCB] rounded-xl font-bold text-sm">
+          <button onClick={onClose} className="flex-1 py-3 bg-[#023820] text-[#FFEFCB] rounded-xl font-bold text-sm">
             {t.backToMenu}
           </button>
         </div>
-        
       </div>
     </div>
   )
