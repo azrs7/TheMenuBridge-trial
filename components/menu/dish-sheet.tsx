@@ -189,13 +189,13 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 <button
                   type="button"
                   onClick={() => setQty(Math.max(1, qty - 1))}
-                  className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-xs hover:bg-[#EE3F24] hover:text-white transition"
+                  className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-sm hover:bg-[#EE3F24] hover:text-white transition"
                 >-</button>
                 <span className="font-black text-xs w-6 text-center">{qty}</span>
                 <button
                   type="button"
                   onClick={() => setQty(qty + 1)}
-                  className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-xs hover:bg-[#023820] hover:text-white transition"
+                  className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-sm hover:bg-[#023820] hover:text-white transition"
                 >+</button>
               </div>
             </div>
