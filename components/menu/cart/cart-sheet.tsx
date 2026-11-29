@@ -11,11 +11,11 @@ type Props = {
 }
 
 export function CartSheet({ open, onClose, lang, t }: Props) {
-  const { cart, clearCart } = useCart()
+  const { cart, clearCart, updateQty, removeFromCart} = useCart()
 
   const total = cart.reduce((sum, item) => {
     const priceNum = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0
-    return sum + priceNum
+    return sum + (priceNum * item.qty) 
   }, 0)
 
   return (
@@ -36,21 +36,46 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
           </button>
         </div>
 
-        {cart.length === 0 ? (
+        {length === 0 ? (
           <p className="text-center text-sm text-[#023820]/60 py-10">
             {t.cartEmpty}
           </p>
         ) : (
-          <div className="flex-1 overflow-y-auto space-y-3 mb-4">
+                    <div className="flex-1 overflow-y-auto space-y-3 mb-4">
             {cart.map((item) => (
-              <div key={item.id} className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 flex justify-between items-center">
-                <div>
+              <div key={item.id} className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 flex flex-col gap-2 relative">
+                {/* 右上角删除按钮 */}
+                <button
+                  onClick={() => removeFromCart(item.id)}
+                  className="absolute top-2 right-2 text-red-500 hover:bg-red-50 rounded-full w-6 h-6 flex items-center justify-center text-xs border border-red-200 transition"
+                  title="Remove item"
+                >
+                  ✕
+                </button>
+
+                <div className="pr-6">
                   <p className="font-bold text-sm">{item.name}</p>
                   {item.option && item.option !== 'Normal' && (
                     <p className="text-xs text-[#EE3F24] font-semibold">{item.option}</p>
                   )}
                 </div>
-                <p className="font-black text-sm">{item.price}</p>
+
+                {/*Base price, Quantity Controling*/}
+                <div className="flex items-center justify-between mt-1 border-t border-[#023820]/5 pt-2">
+                  <p className="font-black text-sm text-[#EE3F24]">{item.price}</p>
+                  
+                  <div className="flex items-center gap-2 bg-[#FFF4E6] rounded-lg p-1 border border-[#023820]/10">
+                    <button
+                      onClick={() => updateQty(item.id, -1)}
+                      className="w-6 h-6 flex items-center justify-center font-bold text-[#023820] hover:bg-[#023820] hover:text-white rounded transition-colors"
+                    >-</button>
+                    <span className="font-bold text-xs w-4 text-center">{item.qty}</span>
+                    <button
+                      onClick={() => updateQty(item.id, 1)}
+                      className="w-6 h-6 flex items-center justify-center font-bold text-[#023820] hover:bg-[#023820] hover:text-white rounded transition-colors"
+                    >+</button>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
