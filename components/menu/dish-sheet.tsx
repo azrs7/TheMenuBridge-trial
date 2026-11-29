@@ -22,6 +22,7 @@ type Props = {
 export function DishSheet({ item, open, lang, t, onClose }: Props) {
   const { addToCart } = useCart()
   const [selectedOption, setSelectedOption] = useState('')
+  const [qty, setQty] = useState(1）
 
   useEffect(() => {
     if (!open) return
@@ -34,6 +35,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
   useEffect(() => {
     setSelectedOption('')
+    setQty(1)
   }, [item])
 
   const desc = item ? getDescription(item, lang) : ''
@@ -45,8 +47,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
       name: item.name,
       option: selectedOption || 'Normal',
       price: getPrimaryPrice(item, t),
-      qty: 1,
-    })
+    }， qty)
     onClose() 
     alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
   }
@@ -184,6 +185,25 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
           </>
         )}
 
+        <div className="flex items-center justify-between bg-white/60 p-2 rounded-xl border border-[#023820]/10 mb-4">
+              <span className="font-bold text-sm text-[#023820]">
+                {lang === 'zh' ? '数量' : 'Quantity'}
+              </span>
+              <div className="flex items-center gap-3">
+              <button
+                  type="button"
+                  onClick={() => setQty(Math.max(1, qty - 1))}
+                  className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-lg hover:bg-[#EE3F24] hover:text-white transition"
+                >-</button>
+                <span className="font-black text-lg w-6 text-center">{qty}</span>
+                <button
+                  type="button"
+                  onClick={() => setQty(qty + 1)}
+                  className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-lg hover:bg-[#023820] hover:text-white transition"
+                >+</button>
+              </div>
+            </div>
+                
         <button
           type="button"
           onClick={handleAddToCart}
