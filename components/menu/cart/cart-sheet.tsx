@@ -7,7 +7,7 @@ type Props = {
   open: boolean
   onClose: () => void
   lang: Lang
-  t: Translation 
+  t: Translation
 }
 
 export function CartSheet({ open, onClose, lang, t }: Props) {
@@ -30,9 +30,10 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
         <div className="w-12 h-1.5 bg-[#023820]/20 rounded-full mx-auto mb-3" />
 
         <div className="flex justify-between items-center mb-4">
-
           <h2 className="text-lg font-black">{t.cartTitle}</h2>
-          <button onClick={onClose} className="text-xl font-bold w-8 h-8 flex items-center justify-center bg-[#023820]/10 rounded-full">✕</button>
+          <button onClick={onClose} className="text-xl font-bold w-8 h-8 flex items-center justify-center bg-[#023820]/10 rounded-full">
+            ✕
+          </button>
         </div>
 
         {cart.length === 0 ? (
@@ -64,15 +65,15 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
 
         <div className="flex gap-2">
           {cart.length > 0 && (
-            <div className="flex gap-2">
-              <button onClick={clearCart} className="px-4 py-3 bg-red-100 text-red-600 rounded-xl font-bold text-sm">
-                {t.cartClear}
-              </button>
-              <button onClick={onClose} className="flex-1 py-3 bg-[#023820] text-[#FFEFCB] rounded-xl font-bold text-sm">
-                {t.cartClose}
-              </button>
-            </div>
+            <button onClick={clearCart} className="px-4 py-3 bg-red-100 text-red-600 rounded-xl font-bold text-sm">
+              {t.cartClear}
+            </button>
           )}
+          <button onClick={onClose} className="flex-1 py-3 bg-[#023820] text-[#FFEFCB] rounded-xl font-bold text-sm">
+            {cart.length === 0 ? 'Close' : t.cartClose}
+          </button>
+        </div>
+        
       </div>
     </div>
   )
