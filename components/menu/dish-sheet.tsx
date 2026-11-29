@@ -9,7 +9,7 @@ import {
   type MenuItem,
   type Translation,
 } from '@/lib/menu-data'
-import { useCart } from './cart/cart-context' 
+import { useCart } from './cart/cart-context'
 
 type Props = {
   item: MenuItem | null
@@ -21,8 +21,9 @@ type Props = {
 
 export function DishSheet({ item, open, lang, t, onClose }: Props) {
   const { addToCart } = useCart()
+  
   const [selectedOption, setSelectedOption] = useState('')
-  const [qty, setQty] = useState(1）
+  const [qty, setQty] = useState(1)
 
   useEffect(() => {
     if (!open) return
@@ -35,7 +36,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
   useEffect(() => {
     setSelectedOption('')
-    setQty(1)
+    setQty(1) // 切换菜品时重置数量
   }, [item])
 
   const desc = item ? getDescription(item, lang) : ''
@@ -47,8 +48,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
       name: item.name,
       option: selectedOption || 'Normal',
       price: getPrimaryPrice(item, t),
-    }， qty)
-    onClose() 
+    }, qty)
+    onClose()
     alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
   }
 
@@ -73,7 +74,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
           onClick={onClose}
           aria-label="Close"
           tabIndex={open ? 0 : -1}
-          className="absolute top-1.5 right-4 w-8 h-8 rounded-full bg-[#023820]/10 hover:bg-[#EE3F24] hover:text-white flex items-center justify-center font-bold text-sm transition"
+          className="absolute top-1.5 right-4 w-8 h-8 rounded-full bg-[#023820]/10 hover:bg-[#EE3F24] hover:text-white flex items-center justify-center font-bold text-sm transition z-10"
         >
           ✕
         </button>
@@ -121,11 +122,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
             <div className="bg-[#FFF4E6] p-3 rounded-xl border border-[#023820]/10 mb-3 text-xs leading-relaxed text-[#023820]/90">
               <h4 className="font-bold text-[#023820] mb-0.5 flex items-center gap-1">
                 <svg className="w-3.5 h-3.5 text-[#EE3F24]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                    clipRule="evenodd"
-                  />
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                 </svg>
                 <span>{t.descHeading}</span>
               </h4>
@@ -140,7 +137,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
             )}
 
             {item.categoryId === 'noodles' && (
-              <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-4">
+              <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
                 <h4 className="font-bold text-[#023820] text-sm mb-2">选择面条种类 (Choose Noodles)</h4>
                 <div className="flex flex-wrap gap-2">
                   {['Maggi', 'Mihun', 'Kuey Teow'].map((opt) => (
@@ -162,7 +159,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
             )}
 
             {item.categoryId === 'beverages' && (
-              <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-4">
+              <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
                 <h4 className="font-bold text-[#023820] text-sm mb-2">选择温度 (Choose Temperature)</h4>
                 <div className="flex flex-wrap gap-2">
                   {['Hot 热', 'Cold 冷'].map((opt) => (
@@ -182,15 +179,14 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 </div>
               </div>
             )}
-          </>
-        )}
 
-        <div className="flex items-center justify-between bg-white/60 p-2 rounded-xl border border-[#023820]/10 mb-4">
+            {/*Quantity Choosing*/}
+            <div className="flex items-center justify-between bg-white/60 p-2 rounded-xl border border-[#023820]/10 mb-4">
               <span className="font-bold text-sm text-[#023820]">
                 {lang === 'zh' ? '数量' : 'Quantity'}
               </span>
               <div className="flex items-center gap-3">
-              <button
+                <button
                   type="button"
                   onClick={() => setQty(Math.max(1, qty - 1))}
                   className="w-8 h-8 rounded-lg bg-[#FFF4E6] border border-[#023820]/20 flex items-center justify-center font-bold text-lg hover:bg-[#EE3F24] hover:text-white transition"
@@ -203,14 +199,19 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 >+</button>
               </div>
             </div>
-                
+          </>
+        )}
+
         <button
           type="button"
           onClick={handleAddToCart}
           disabled={!item || item.soldOut}
           tabIndex={open ? 0 : -1}
-          className="w-full py-2.5 rounded-xl bg-[#EE3F24] hover:bg-[#EE3F24]/90 text-white font-extrabold text-sm shadow-md transition transform active:scale-[0.98]"
+          className="w-full py-3 rounded-xl bg-[#023820] hover:bg-[#023820]/90 text-[#FFEFCB] font-extrabold text-sm shadow-md transition transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
           {t.cartAddButton}
         </button>
       </div>
