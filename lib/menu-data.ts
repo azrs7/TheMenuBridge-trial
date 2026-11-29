@@ -36,6 +36,7 @@ export type Translation = {
   priceTba: string
   viewDetails: string
   categories: Record<CategoryId, string>
+  viewOrder: string
   cartTitle: string
   cartEmpty: string
   cartTotal: string
@@ -120,6 +121,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       beverages: 'Beverages',
       others: 'Others',
     },
+    viewOrder: 'View Order',
     cartTitle: 'My Order',
     cartEmpty: 'Your cart is empty',
     cartTotal: 'Total',
@@ -163,6 +165,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       beverages: 'Minuman',
       others: 'Lain-lain',
     },
+    viewOrder: 'Lihat Pesanan',
     cartTitle: 'Pesanan Saya',
     cartEmpty: 'Troli anda kosong',
     cartTotal: 'Jumlah',
@@ -206,6 +209,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       beverages: '特色饮品',
       others: '其他',
     },
+    viewOrder: '查看订单',
     cartTitle: '我的订单',
     cartEmpty: '购物车是空的',
     cartTotal: '总计',
