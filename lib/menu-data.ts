@@ -23,9 +23,7 @@ export type Translation = {
   itemsCount: string
   emptyTitle: string
   emptyDesc: string
-  callStaff: string
-  toastStaff: string
-  toastStaffNoTable: string
+  backToMenu: string
   descHeading: string
   noDescription: string
   prepTitle: string
@@ -98,9 +96,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     itemsCount: '{count} items',
     emptyTitle: 'No matching dishes found',
     emptyDesc: 'Try searching with another keyword or pick a category on the left.',
-    callStaff: 'Call Staff',
-    toastStaff: 'Staff has been notified for Table {table}!',
-    toastStaffNoTable: 'Staff has been notified!',
+    backToMenu: 'Back To Menu',
     descHeading: 'Dish Description',
     noDescription: 'Description not available yet.',
     prepTitle: 'Preparation',
@@ -142,9 +138,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     itemsCount: '{count} hidangan',
     emptyTitle: 'Tiada hidangan dijumpai',
     emptyDesc: 'Cuba kata kunci lain atau pilih kategori di sebelah kiri.',
-    callStaff: 'Panggil Pelayan',
-    toastStaff: 'Pelayan telah dimaklumkan untuk Meja {table}!',
-    toastStaffNoTable: 'Pelayan telah dimaklumkan!',
+    backToMenu: 'Balik ke Menu',
     descHeading: 'Penerangan Hidangan',
     noDescription: 'Penerangan belum tersedia.',
     prepTitle: 'Penyediaan',
@@ -186,9 +180,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     itemsCount: '{count} 道餐品',
     emptyTitle: '未找到相关菜品',
     emptyDesc: '请尝试输入其他关键词，或在左侧选择对应分类。',
-    callStaff: '呼叫服务员',
-    toastStaff: '已为您通知服务员前往 {table}号桌！',
-    toastStaffNoTable: '已为您通知服务员！',
+    backToMenu: '返回菜单',
     descHeading: '菜品介绍',
     noDescription: '暂无菜品介绍。',
     prepTitle: '制作方式',
