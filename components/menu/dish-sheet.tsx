@@ -182,7 +182,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
             {/*Quantity Choosing*/}
             <div className="flex items-center justify-between bg-white/60 p-2 rounded-xl border border-[#023820]/10 mb-4">
-              <span className="font-bold textxs text-[#023820]">
+              <span className="font-bold text-xs text-[#023820]">
                 {lang === 'zh' ? '数量' : 'Quantity'}
               </span>
               <div className="flex items-center gap-3">
