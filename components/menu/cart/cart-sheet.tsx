@@ -35,6 +35,10 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
           </button>
         </div>
 
+        <p className="text-xs text-[#023820]/70 font-medium mb-4 bg-[#FFEFCB] p-2 rounded-lg border border-[#023820]/10">
+          🙋‍♂️ {t.cartGuide}
+        </p>
+
         {cart.length === 0 ? (
           <p className="text-center text-sm text-[#023820]/60 py-10">
             {t.cartEmpty}
