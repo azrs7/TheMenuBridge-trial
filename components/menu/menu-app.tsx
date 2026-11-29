@@ -15,6 +15,8 @@ import { CategorySidebar } from './category-sidebar'
 import { FoodCard } from './food-card'
 import { DishSheet } from './dish-sheet'
 import { CategoryIcon } from './category-icon'
+import { CartProvider, useCart } from './cart/cart-context'
+import { CartSheet } from './cart/cart-sheet'
 
 type Props = {
   restaurant: Restaurant
@@ -22,7 +24,7 @@ type Props = {
   table: string | null
 }
 
-export function MenuApp({ restaurant, items, table }: Props) {
+function MenuAppContent({ restaurant, items, table }: Props) {
   const [lang, setLang] = useState<Lang>('en')
   const [activeId, setActiveId] = useState<CategoryId>('all')
   const [search, setSearch] = useState('')
@@ -30,6 +32,9 @@ export function MenuApp({ restaurant, items, table }: Props) {
   const [selected, setSelected] = useState<MenuItem | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [toastVisible, setToastVisible] = useState(false)
+
+  const { cart } = useCart()
+  const [cartOpen, setCartOpen] = useState(false)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const scrollRef = useRef<HTMLElement>(null)
 
@@ -79,12 +84,6 @@ export function MenuApp({ restaurant, items, table }: Props) {
   }
 
   const closeDish = useCallback(() => setSheetOpen(false), [])
-
-  const callStaff = () => {
-    setToastVisible(true)
-    if (toastTimer.current) clearTimeout(toastTimer.current)
-    toastTimer.current = setTimeout(() => setToastVisible(false), 3000)
-  }
 
   const categoryDesc = query
     ? `Showing results for "${query}"`
@@ -190,34 +189,42 @@ export function MenuApp({ restaurant, items, table }: Props) {
         <div className="absolute bottom-3 right-3 z-20">
           <button
             type="button"
-            onClick={callStaff}
-            className="flex items-center gap-1.5 bg-[#023820] text-[#FFEFCB] hover:bg-[#EE3F24] px-3 py-2 rounded-full shadow-lg border border-[#F9A11B]/40 text-xs font-bold transition transform active:scale-95"
+            onClick={() => setCartOpen(true)}
+            className="flex items-center gap-1.5 bg-[#023820] text-[#FFEFCB] hover:bg-[#EE3F24] px-4 py-2.5 rounded-full shadow-lg border border-[#F9A11B]/40 text-xs font-bold transition transform active:scale-95 relative"
           >
             <svg className="w-4 h-4 text-[#F9A11B]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
-            <span>{t.callStaff}</span>
+            <span className="text-base" aria-hidden="true">🛒</span>
+            <span>{t.viewOrder}</span>
+            
+            
+            {cart.length > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-[#EE3F24] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#FFF4E6]">
+                {cart.length}
+              </span>
+            )}
           </button>
         </div>
 
         <DishSheet item={selected} open={sheetOpen} lang={lang} t={t} onClose={closeDish} />
+        
+        <CartSheet 
+          open={cartOpen} 
+          onClose={() => setCartOpen(false)} 
+          lang={lang} 
+          t={t} 
+        />
 
-        <div
-          role="status"
-          aria-live="polite"
-          className={`${toastVisible ? 'flex' : 'hidden'} fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-[#023820] text-[#FFEFCB] px-4 py-2.5 rounded-2xl shadow-xl border border-[#F9A11B] items-center gap-2 text-xs font-bold transition whitespace-nowrap`}
-        >
-          <span className="text-base" aria-hidden="true">
-            🛎️
-          </span>
-          <span>{table ? fillTemplate(t.toastStaff, { table }) : t.toastStaffNoTable}</span>
-        </div>
       </main>
     </div>
+  )
+}
+
+export function MenuApp(props: Props) {
+  return (
+    <CartProvider>
+      <MenuAppContent {...props} />
+    </CartProvider>
   )
 }
