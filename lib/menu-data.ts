@@ -34,9 +34,15 @@ export type Translation = {
   allergensTitle: string
   soldOut: string
   priceTba: string
-  backToMenu: string
   viewDetails: string
   categories: Record<CategoryId, string>
+  cartTitle: string
+  cartEmpty: string
+  cartTotal: string
+  cartClear: string
+  cartClose: string
+  cartAddButton: string
+  cartAddedToast: string
 }
 
 export type MenuItem = {
@@ -102,7 +108,6 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     allergensTitle: 'Allergens & Ingredients',
     soldOut: 'Sold Out',
     priceTba: 'Price TBA',
-    backToMenu: 'Back to Menu',
     viewDetails: 'Tap for details',
     categories: {
       all: 'All Menu',
@@ -115,6 +120,13 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       beverages: 'Beverages',
       others: 'Others',
     },
+    cartTitle: 'My Order',
+    cartEmpty: 'Your cart is empty',
+    cartTotal: 'Total',
+    cartClear: 'Clear',
+    cartClose: 'Close & Show Staff',
+    cartAddButton: 'Add to Cart',
+    cartAddedToast: 'Added to cart!',
   },
   bm: {
     tableInfo: 'Meja {table} • Makan Sini',
@@ -139,7 +151,6 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     allergensTitle: 'Alergen & Bahan',
     soldOut: 'Habis Dijual',
     priceTba: 'Harga Belum Ditetapkan',
-    backToMenu: 'Kembali ke Menu',
     viewDetails: 'Sentuh untuk butiran',
     categories: {
       all: 'Semua Menu',
@@ -152,6 +163,13 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       beverages: 'Minuman',
       others: 'Lain-lain',
     },
+    cartTitle: 'Pesanan Saya',
+    cartEmpty: 'Troli anda kosong',
+    cartTotal: 'Jumlah',
+    cartClear: 'Kosongkan',
+    cartClose: 'Tutup & Tunjuk Pelayan',
+    cartAddButton: 'Tambah ke Troli',
+    cartAddedToast: 'Ditambah ke troli!',
   },
   zh: {
     tableInfo: '{table}号桌 • 堂食',
@@ -176,7 +194,6 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     allergensTitle: '过敏原与成分',
     soldOut: '已售罄',
     priceTba: '价格待定',
-    backToMenu: '返回菜单',
     viewDetails: '点击查看详情',
     categories: {
       all: '全部菜单',
@@ -189,6 +206,13 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       beverages: '特色饮品',
       others: '其他',
     },
+    cartTitle: '我的订单',
+    cartEmpty: '购物车是空的',
+    cartTotal: '总计',
+    cartClear: '清空',
+    cartClose: '关闭并展示给服务员',
+    cartAddButton: '加入订单',
+    cartAddedToast: '已加入订单！',
   },
 }
 
