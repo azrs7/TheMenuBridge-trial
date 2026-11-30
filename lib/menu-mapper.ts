@@ -10,9 +10,13 @@ export type MenuItemRow = {
   price: number | string | null
   price_option: number | string | null
   price_option_label: string | null
+  price_option_label_en: string | null
+  price_option_label_zh: string | null
   price_note: string | null
   halal_tag: string | null
   allergens_ingredients: string | null
+  allergens_en: string | null
+  allergens_zh: string | null
   desc_bm: string | null
   desc_en: string | null
   desc_zh: string | null
@@ -21,7 +25,7 @@ export type MenuItemRow = {
 }
 
 export const MENU_ITEM_COLUMNS =
-  'id,restaurant,category,dish_name_exact,name_en,name_zh,price,price_option,price_option_label,price_note,halal_tag,allergens_ingredients,desc_bm,desc_en,desc_zh,photo_url,sold_out'
+  'id,restaurant,category,dish_name_exact,name_en,name_zh,price,price_option,price_option_label,price_option_label_en,price_option_label_zh,price_note,halal_tag,allergens_ingredients,allergens_en,allergens_zh,desc_bm,desc_en,desc_zh,photo_url,sold_out'
 
 export const PLACEHOLDER_IMAGE = '/images/menu/placeholder.svg'
 
@@ -93,11 +97,22 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     name_en: name_en,
     name_zh: name_zh,
     price: toNumber(row.price),
-    priceOption: optionPrice !== null ? { label: clean(row.price_option_label) ?? '', price: optionPrice } : null,
+    priceOption: optionPrice !== null 
+      ? { 
+        label: {
+          bm: clean(row.price_option_label) ?? '',
+          en: clean(row.price_option_label_en)??clean(row.price_option_label)??'',
+          zh: clean(row.price_option_label_zh) ?? clean(row.price_option_label) ?? '',
+        },
+        price: optionPrice
+      }
+    : null,
     priceNote: clean(row.price_note),
     descriptions: { en: clean(row.desc_en), bm: clean(row.desc_bm), zh: clean(row.desc_zh) },
     halal: clean(row.halal_tag),
     allergens: clean(row.allergens_ingredients),
+    allergens_en: clean(row.allergens_en),
+    allergens_zh: clean(row.allergens_zh),
     image: photo ?? MATCHED_IMAGES[name.toUpperCase()] ?? PLACEHOLDER_IMAGE,
     soldOut: row.sold_out === true,
   }
