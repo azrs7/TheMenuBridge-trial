@@ -95,7 +95,7 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
               {t.cartClear}
             </button>
           )}
-          <button onClick={onClose} className="flex-1 py-3 bg-[#023820] text-[#FFEFCB] rounded-xl font-bold text-sm">
+          <button onClick={onClose} className="flex-1 py-3 bg-[#EE3F24] text-[#FFEFCB] rounded-xl font-bold text-sm">
             {t.backToMenu}
           </button>
         </div>
