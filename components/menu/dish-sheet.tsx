@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import {
   getDescription,
-  getOptionPrice,
   getPrimaryPrice,
   type Lang,
   type MenuItem,
@@ -36,18 +35,23 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
   useEffect(() => {
     setSelectedOption('')
-    setQty(1) // 切换菜品时重置数量
+    setQty(1)
   }, [item])
 
   const desc = item ? getDescription(item, lang) : ''
-  const optionPrice = item ? getOptionPrice(item) : null
+  
+  // 处理价格和加料选项
+  const primaryPrice = item ? getPrimaryPrice(item, t) : ''
+  const optionPriceDisplay = item?.priceOption 
+    ? `${item.priceOption.label} + RM ${item.priceOption.price.toFixed(2)}` 
+    : null
 
   const handleAddToCart = () => {
     if (!item) return
     addToCart({
       name: item.name,
       option: selectedOption || 'Normal',
-      price: getPrimaryPrice(item, t),
+      price: primaryPrice, // 这里修复了你原来报错的 : getPrimary
     }, qty)
     onClose()
     alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
@@ -99,13 +103,15 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 <h3 id="modal-dish-name" className="text-lg font-black text-[#023820] leading-snug">
                   {item.name}
                 </h3>
-                {lang === 'zh' && item.name_zh && <span className="text-[#EE3F24] font-black text-sm">{item.name_zh}</span>}
-                {lang === 'en' && item.name_en && <span className="text-[#EE3F24] font-black text-sm">{item.name_en}</span>}
+                {lang === 'zh' && item.name_zh && <span className="text-[#EE3F24] font-black text-sm block">{item.name_zh}</span>}
+                {lang === 'en' && item.name_en && <span className="text-[#EE3F24] font-black text-sm block">{item.name_en}</span>}
               </div>
               <div className="flex flex-col items-end">
-                <span className="text-lg font-black text-[#EE3F24] whitespace-nowrap">{getPrimaryPrice(item, t)}</span>
-                {optionPrice && (
-                  <span className="text-[11px] font-semibold text-[#023820]/70 whitespace-nowrap">{optionPrice}</span>
+                <span className="text-lg font-black text-[#EE3F24] whitespace-nowrap">{primaryPrice}</span>
+                {optionPriceDisplay && (
+                  <span className="text-[11px] font-semibold text-[#023820]/70 whitespace-nowrap">
+                    {optionPriceDisplay}
+                  </span>
                 )}
               </div>
             </div>
@@ -138,7 +144,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
             {item.categoryId === 'noodles' && (
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
-                <h4 className="font-bold text-[#023820] text-sm mb-2">选择面条种类 (Choose Noodles)</h4>
+                <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择面条种类' : 'Choose Noodles'}</h4>
                 <div className="flex flex-wrap gap-2">
                   {['Maggi', 'Mihun', 'Kuey Teow'].map((opt) => (
                     <button
@@ -160,7 +166,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
             {item.categoryId === 'beverages' && (
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
-                <h4 className="font-bold text-[#023820] text-sm mb-2">选择温度 (Choose Temperature)</h4>
+                <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择温度' : 'Choose Temperature'}</h4>
                 <div className="flex flex-wrap gap-2">
                   {['Hot 热', 'Cold 冷'].map((opt) => (
                     <button
