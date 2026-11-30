@@ -4,7 +4,6 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   CATEGORY_ORDER,
   TRANSLATIONS,
-  fillTemplate,
   type CategoryId,
   type Lang,
   type MenuItem,
@@ -31,11 +30,10 @@ function MenuAppContent({ restaurant, items, table }: Props) {
   const [fullFrame, setFullFrame] = useState(false)
   const [selected, setSelected] = useState<MenuItem | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [toastVisible, setToastVisible] = useState(false)
-
+  
   const { cart } = useCart()
   const [cartOpen, setCartOpen] = useState(false)
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   const scrollRef = useRef<HTMLElement>(null)
 
   const t = TRANSLATIONS[lang]
@@ -112,7 +110,7 @@ function MenuAppContent({ restaurant, items, table }: Props) {
       >
         <MenuHeader
           t={t}
-          restaurantName={restaurant.name}
+          restaurantName={restaurant.restaurant}
           table={table}
           lang={lang}
           onLangChange={setLang}
@@ -178,7 +176,7 @@ function MenuAppContent({ restaurant, items, table }: Props) {
 
             <footer className="mt-4 pt-4 border-t border-[#023820]/10 text-center text-xs text-[#023820]/60 pb-6 flex flex-col items-center gap-1">
               <div className="flex items-center gap-1 font-semibold text-[#023820]">
-                <span>{restaurant.name}</span>
+                <span>{restaurant.restaurant}</span>
               </div>
               <p className="text-[11px]">All prices are nett in Malaysian Ringgit (RM).</p>
               <p className="text-[10px] text-[#023820]/50">Need assistance? Please wave to our floor staff.</p>
@@ -186,18 +184,15 @@ function MenuAppContent({ restaurant, items, table }: Props) {
           </section>
         </div>
 
+        {/* 悬浮按钮：购物车 */}
         <div className="absolute bottom-3 right-3 z-20">
           <button
             type="button"
             onClick={() => setCartOpen(true)}
             className="flex items-center gap-1.5 bg-[#023820] text-[#FFEFCB] hover:bg-[#EE3F24] px-4 py-2.5 rounded-full shadow-lg border border-[#F9A11B]/40 text-xs font-bold transition transform active:scale-95 relative"
           >
-            <svg className="w-4 h-4 text-[#F9A11B]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
+            <span className="text-base" aria-hidden="true">🛒</span>
             <span>{t.viewOrder}</span>
-            
-            
             {cart.length > 0 && (
               <span className="absolute -top-1.5 -right-1.5 bg-[#EE3F24] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#FFF4E6]">
                 {cart.length}
