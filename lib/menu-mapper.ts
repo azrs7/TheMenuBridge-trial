@@ -58,7 +58,6 @@ const CATEGORY_GROUPS: Record<string, Exclude<CategoryId, 'all' | 'others'>> = {
   'shake drinks': 'beverages',
 }
 
-/** Generated photos are reused only for dishes they genuinely depict (exact name match). */
 const MATCHED_IMAGES: Record<string, string> = {
   'NASI LEMAK BIASA': '/images/menu/nasi-lemak.png',
   'NASI GORENG KAMPUNG': '/images/menu/nasi-goreng.png',
@@ -84,8 +83,8 @@ export function groupCategory(category: string | null): Exclude<CategoryId, 'all
 
 export function mapMenuRow(row: MenuItemRow): MenuItem {
   const name = clean(row.dish_name_exact) ?? '—'
-  const name_en = clean (row.name_en) ?? '-'
-  const name_zh = clean (row.name_zh) ?? '-'
+  const name_en = clean(row.name_en) ?? '-'
+  const name_zh = clean(row.name_zh) ?? '-'
   const optionPrice = toNumber(row.price_option)
   const photo = clean(row.photo_url)
 
@@ -94,34 +93,24 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     categoryId: groupCategory(row.category),
     category: clean(row.category) ?? '',
     name,
-    name_en: name_en,
-    name_zh: name_zh,
+    name_en,
+    name_zh,
     price: toNumber(row.price),
     priceOption: optionPrice !== null 
       ? { 
-        label: {
-          bm: clean(row.price_option_label) ?? '',
-          en: clean(row.price_option_label_en)??clean(row.price_option_label)??'',
-          zh: clean(row.price_option_label_zh) ?? clean(row.price_option_label) ?? '',
-        },
-        price: optionPrice
-      }
-    : null,
+          labels: {
+            bm: clean(row.price_option_label) ?? '',
+            en: clean(row.price_option_label_en) ?? clean(row.price_option_label) ?? '',
+            zh: clean(row.price_option_label_zh) ?? clean(row.price_option_label) ?? '',
+          },
+          price: optionPrice 
+        } 
+      : null,
     priceNote: clean(row.price_note),
     descriptions: { en: clean(row.desc_en), bm: clean(row.desc_bm), zh: clean(row.desc_zh) },
     halal: clean(row.halal_tag),
     allergens: clean(row.allergens_ingredients),
-    allergens_en: clean(row.allergens_en),
-    allergens_zh: clean(row.allergens_zh),
     image: photo ?? MATCHED_IMAGES[name.toUpperCase()] ?? PLACEHOLDER_IMAGE,
     soldOut: row.sold_out === true,
   }
-}
-
-export function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
 }
