@@ -18,6 +18,7 @@ export type Translation = {
   searchPlaceholder: string
   bannerText: string
   categoriesHeader: string
+  selection: string
   allMenu: string
   allMenuDesc: string
   itemsCount: string
@@ -92,6 +93,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     searchPlaceholder: 'Search food or beverage...',
     bannerText: 'Fresh Malaysian specialties served daily with love!',
     categoriesHeader: 'Categories',
+    selection: 'selection',
     allMenu: 'All Menu',
     allMenuDesc: 'Browse our full menu selections',
     itemsCount: '{count} items',
@@ -135,6 +137,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     searchPlaceholder: 'Cari makanan atau minuman...',
     bannerText: 'Hidangan istimewa Malaysia segar setiap hari!',
     categoriesHeader: 'Kategori',
+    selection:'Pilihan',
     allMenu: 'Semua Menu',
     allMenuDesc: 'Lihat pilihan menu lengkap kami',
     itemsCount: '{count} hidangan',
@@ -178,6 +181,7 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     searchPlaceholder: '搜索美食或饮品...',
     bannerText: '每日现做正宗特色美食，热情呈献！',
     categoriesHeader: '菜品分类',
+    selection: '选择',
     allMenu: '全部菜单',
     allMenuDesc: '浏览我们精心备办的完整菜单',
     itemsCount: '{count} 道餐品',
