@@ -235,7 +235,6 @@ export function getOptionPrice(item: MenuItem, lang: Lang) {
   return `${label} ${formatPrice(item.priceOption.price)}`
 }
 
-/** Chinese falls back to English (then BM) until `desc_zh` is populated in Supabase. */
 export function getDescription(item: MenuItem, lang: Lang) {
   const { en, bm, zh } = item.descriptions
   if (lang === 'zh') return zh || en || bm || ''
