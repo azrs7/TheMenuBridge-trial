@@ -89,7 +89,7 @@ function MenuAppContent({ restaurant, items, table }: Props) {
     ? `Showing results for "${query}"`
     : activeId === 'all'
       ? t.allMenuDesc
-      : ${t.categories[activeId]} {t.selection}
+      : `${t.categories[activeId]} {t.selection}`
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-start p-0 sm:p-4">
