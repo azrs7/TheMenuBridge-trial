@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import {
   getDescription,
+  getOptionPrice,
   getPrimaryPrice,
+  formatPrice,
   type Lang,
   type MenuItem,
   type Translation,
@@ -40,18 +42,25 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
   const desc = item ? getDescription(item, lang) : ''
   
-  // 处理价格和加料选项
-  const primaryPrice = item ? getPrimaryPrice(item, t) : ''
-  const optionPriceDisplay = item?.priceOption 
-    ? `${item.priceOption.label} + RM ${item.priceOption.price.toFixed(2)}` 
-    : null
+  const basePriceStr = item ? getPrimaryPrice(item, t) : ''
+  const basePriceNum = item?.price || 0
+
+  const hasOptionPrice = item?.priceOption && item.priceOption.price !== item.price
+  const optionPriceStr = item ? getOptionPrice(item, lang) : null
+  let finalUnitPriceStr = basePriceStr
+  let finalUnitPriceNum = basePriceNum
+  
+  if (selectedOption && hasOptionPrice && item?.priceOption) {
+    finalUnitPriceNum = item.priceOption.price
+    finalUnitPriceStr = formatPrice(item.priceOption.price)
+  }
 
   const handleAddToCart = () => {
     if (!item) return
     addToCart({
       name: item.name,
       option: selectedOption || 'Normal',
-      price: primaryPrice, // 这里修复了你原来报错的 : getPrimary
+      price: finalUnitPriceStr, // 存入动态计算后的价格
     }, qty)
     onClose()
     alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
@@ -107,10 +116,13 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 {lang === 'en' && item.name_en && <span className="text-[#EE3F24] font-black text-sm block">{item.name_en}</span>}
               </div>
               <div className="flex flex-col items-end">
-                <span className="text-lg font-black text-[#EE3F24] whitespace-nowrap">{primaryPrice}</span>
-                {optionPriceDisplay && (
+                <span className="text-lg font-black text-[#EE3F24] whitespace-nowrap">
+                  {finalUnitPriceStr}
+                </span>
+                
+                {optionPriceStr && !selectedOption && (
                   <span className="text-[11px] font-semibold text-[#023820]/70 whitespace-nowrap">
-                    {optionPriceDisplay}
+                    {optionPriceStr}
                   </span>
                 )}
               </div>
@@ -168,6 +180,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
                 <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择温度' : 'Choose Temperature'}</h4>
                 <div className="flex flex-wrap gap-2">
+                  {/* 注意这里：如果你以后要动态加价，可以在这里给不同选项绑定不同的判断 */}
                   {['Hot 热', 'Cold 冷'].map((opt) => (
                     <button
                       key={opt}
