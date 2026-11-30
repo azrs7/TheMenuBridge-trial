@@ -49,15 +49,15 @@ export type Translation = {
 export type MenuItem = {
   id: string
   categoryId: Exclude<CategoryId, 'all'>
-  /** Original free-text category from Supabase, shown for context because dish names repeat across categories. */
   category: string
-  //original name
   name: string
-  //translated name
   name_en: string| null
   name_zh: string| null
   price: number | null
-  priceOption: { label: string; price: number } | null
+  priceOption: {
+    labels: Record<Lang, string>; 
+    price: number 
+  } | null
   priceNote: string | null
   descriptions: Record<Lang, string | null>
   halal: string | null
