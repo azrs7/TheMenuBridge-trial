@@ -229,9 +229,10 @@ export function getPrimaryPrice(item: MenuItem, t: Translation) {
   return item.priceNote && item.priceNote.toUpperCase() !== 'TBA' ? item.priceNote : t.priceTba
 }
 
-export function getOptionPrice(item: MenuItem) {
+export function getOptionPrice(item: MenuItem, lang: Lang) {
   if (!item.priceOption || item.priceOption.price === item.price) return null
-  return `${item.priceOption.label} ${formatPrice(item.priceOption.price)}`
+  const label = item.priceOption.labels[lang] || item.priceOption.labels.bm
+  return `${label} ${formatPrice(item.priceOption.price)}`
 }
 
 /** Chinese falls back to English (then BM) until `desc_zh` is populated in Supabase. */
