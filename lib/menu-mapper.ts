@@ -62,13 +62,15 @@ const MATCHED_IMAGES: Record<string, string> = {
   'NASI LEMAK BIASA': '/images/menu/nasi-lemak.png',
   'NASI GORENG KAMPUNG': '/images/menu/nasi-goreng.png',
   'TEH O AIS LIMAU': '/images/menu/iced-lemon-tea.png',
+  'TEH O LEMON': '/images/menu/iced-lemon-tea.png',
+  'LEMON': '/images/menu/iced-lemon-tea.png',
   'TEH / KOPI TARIK': '/images/menu/teh-tarik.png',
+  'TEH': '/images/menu/teh-tarik.png',
   'CENDOL': '/images/menu/cendol.png',
   'CHAR KWAY TEOW': '/images/menu/char-kway-teow.png',
   'CHICKEN RICE': '/images/menu/chicken-rice.png',
   'CURRY LAKSA': '/images/menu/curry-laksa.png',
   'CURRY PUFF': '/images/menu/curry-puff.png',
-  'ICED LEMON TEA': '/images/menu/iced-lemon-tea.png',
   'RENDANG': '/images/menu/rendang.png',
 }
 
