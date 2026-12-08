@@ -64,7 +64,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
       price: finalUnitPriceStr,
     }, qty)
     onClose()
-    alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
+    alert(t.addedToOrder)
   }
 
   return (
@@ -157,7 +157,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
             {item.categoryId === 'noodles' && (
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
-                <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择面条种类' : 'Choose Noodles'}</h4>
+                <h4 className="font-bold text-[#023820] text-sm mb-2">{t.chooseNoodles}</h4>
                 <div className="flex flex-wrap gap-2">
                   {['Maggi', 'Mihun', 'Kuey Teow'].map((opt) => (
                     <button
@@ -182,8 +182,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择温度' : 'Choose Temperature'}</h4>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { label: 'Hot 热', value: 'Hot' },
-                    { label: 'Cold 冷', value: 'Cold' }
+                    { label: t.optionHot, value: 'Hot' },
+                    { label: t.optionCold, value: 'Cold' }
                   ].map((opt) => (
                     <button
                       key={opt.value}
