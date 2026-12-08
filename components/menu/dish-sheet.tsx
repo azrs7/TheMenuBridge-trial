@@ -51,18 +51,17 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   let finalUnitPriceNum = basePriceNum
   
   const hasOptionPrice = item?.priceOption && item.priceOption.price !== item.price
-
-  if (selectedOption && hasOptionPrice && item?.priceOption) {
+  if (selectedOption === 'Cold' && hasOptionPrice && item?.priceOption) {
     finalUnitPriceNum = item.priceOption.price
     finalUnitPriceStr = formatPrice(item.priceOption.price)
   }
-  
+
   const handleAddToCart = () => {
     if (!item) return
     addToCart({
       name: item.name,
       option: selectedOption || 'Normal',
-      price: finalUnitPriceStr, // 存入动态计算后的价格
+      price: finalUnitPriceStr,
     }, qty)
     onClose()
     alert(lang === 'zh' ? '已加入订单！' : 'Added to order!')
@@ -182,7 +181,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
                 <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择温度' : 'Choose Temperature'}</h4>
                 <div className="flex flex-wrap gap-2">
-                  { label: 'Hot 热', value: 'Hot' },
+                  {[
+                    { label: 'Hot 热', value: 'Hot' },
                     { label: 'Cold 冷', value: 'Cold' }
                   ].map((opt) => (
                     <button
