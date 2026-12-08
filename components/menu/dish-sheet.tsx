@@ -44,17 +44,19 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   
   const basePriceStr = item ? getPrimaryPrice(item, t) : ''
   const basePriceNum = item?.price || 0
-
-  const hasOptionPrice = item?.priceOption && item.priceOption.price !== item.price
+  
   const optionPriceStr = item ? getOptionPrice(item, lang) : null
+
   let finalUnitPriceStr = basePriceStr
   let finalUnitPriceNum = basePriceNum
   
+  const hasOptionPrice = item?.priceOption && item.priceOption.price !== item.price
+
   if (selectedOption && hasOptionPrice && item?.priceOption) {
     finalUnitPriceNum = item.priceOption.price
     finalUnitPriceStr = formatPrice(item.priceOption.price)
   }
-
+  
   const handleAddToCart = () => {
     if (!item) return
     addToCart({
@@ -180,19 +182,20 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
                 <h4 className="font-bold text-[#023820] text-sm mb-2">{lang === 'zh' ? '选择温度' : 'Choose Temperature'}</h4>
                 <div className="flex flex-wrap gap-2">
-                  {/* 注意这里：如果你以后要动态加价，可以在这里给不同选项绑定不同的判断 */}
-                  {['Hot 热', 'Cold 冷'].map((opt) => (
+                  { label: 'Hot 热', value: 'Hot' },
+                    { label: 'Cold 冷', value: 'Cold' }
+                  ].map((opt) => (
                     <button
-                      key={opt}
+                      key={opt.value}
                       type="button"
-                      onClick={() => setSelectedOption(opt)}
+                      onClick={() => setSelectedOption(opt.value)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
-                        selectedOption === opt
+                        selectedOption === opt.value
                           ? 'bg-[#EE3F24] text-white border-transparent'
                           : 'bg-transparent text-[#023820] border-[#023820]/20 hover:border-[#EE3F24]'
                       }`}
                     >
-                      {opt}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
