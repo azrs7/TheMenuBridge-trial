@@ -148,10 +148,16 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
               <p>{desc || t.noDescription}</p>
             </div>
 
-            {item.allergens && (
+            {(item.allergens || item.allergens_en || item.allergens_zh) && (
               <div className="bg-[#FFF4E6] p-3 rounded-xl border border-[#023820]/10 mb-3 text-xs leading-relaxed text-[#023820]/90">
                 <h4 className="font-bold text-[#023820] mb-0.5">{t.allergensTitle}</h4>
-                <p>{item.allergens}</p>
+                <p>
+                  {lang === 'zh' 
+                    ? (item.allergens_zh || item.allergens) 
+                    : lang === 'en' 
+                      ? (item.allergens_en || item.allergens) 
+                      : item.allergens}
+                </p>
               </div>
             )}
 
