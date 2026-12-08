@@ -21,10 +21,9 @@ import { CartSheet } from './cart/cart-sheet'
 type Props = {
   restaurant: Restaurant
   items: MenuItem[]
-  table: string | null
 }
 
-function MenuAppContent({ restaurant, items, table }: Props) {
+function MenuAppContent({ restaurant, items}: Props) {
   const [lang, setLang] = useState<Lang>('en')
   const [activeId, setActiveId] = useState<CategoryId>('all')
   const [search, setSearch] = useState('')
@@ -113,7 +112,6 @@ function MenuAppContent({ restaurant, items, table }: Props) {
         <MenuHeader
           t={t}
           restaurantName={restaurant.name}
-          table={table}
           lang={lang}
           onLangChange={setLang}
           search={search}
