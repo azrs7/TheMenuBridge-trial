@@ -121,7 +121,7 @@ function MenuAppContent({ restaurant, items}: Props) {
         <div className="bg-[#FFEFCB] border-b border-[#F9A11B]/30 px-3 py-1.5 flex items-center justify-between text-[11px] text-[#023820] font-semibold">
           <div className="flex items-center gap-1.5 overflow-hidden">
             <span className="bg-[#EE3F24] text-white text-[10px] px-1.5 py-0.5 rounded-md uppercase font-bold tracking-wider flex-shrink-0">
-              {"Chef's Pick"}
+              {t.chefPick}
             </span>
             <span className="truncate">{t.bannerText}</span>
           </div>
@@ -169,7 +169,7 @@ function MenuAppContent({ restaurant, items}: Props) {
                   onClick={() => setSearch('')}
                   className="mt-3 px-3 py-1.5 rounded-lg bg-[#EE3F24] text-white text-xs font-bold shadow hover:bg-[#EE3F24]/90"
                 >
-                  Reset Filter
+                  {t.resetFilter}
                 </button>
               </div>
             )}
@@ -178,8 +178,8 @@ function MenuAppContent({ restaurant, items}: Props) {
               <div className="flex items-center gap-1 font-semibold text-[#023820]">
                 <span>{restaurant.name}</span>
               </div>
-              <p className="text-[11px]">All prices are nett in Malaysian Ringgit (RM).</p>
-              <p className="text-[10px] text-[#023820]/50">Need assistance? Please wave to our floor staff.</p>
+              <p className="text-[11px]">{t.nettPriceNote}</p>
+              <p className="text-[10px] text-[#023820]/50">{t.waveStaffNote}</p>
             </footer>
           </section>
         </div>
