@@ -3,16 +3,13 @@ import { LANGUAGES, fillTemplate, type Lang, type Translation } from '@/lib/menu
 type Props = {
   t: Translation
   restaurantName: string
-  table: string | null
   lang: Lang
   onLangChange: (lang: Lang) => void
   search: string
   onSearchChange: (value: string) => void
 }
 
-export function MenuHeader({ t, restaurantName, table, lang, onLangChange, search, onSearchChange }: Props) {
-  const tableInfo = table ? fillTemplate(t.tableInfo, { table }) : t.tableInfoNoTable
-
+export function MenuHeader({ t, restaurantName, lang, onLangChange, search, onSearchChange }: Props) {
   return (
     <header className="bg-[#EE3F24] text-white pt-4 pb-3 px-4 shadow-md sticky top-0 z-30 flex flex-col gap-2.5">
       <div className="flex items-center justify-between">
@@ -25,7 +22,6 @@ export function MenuHeader({ t, restaurantName, table, lang, onLangChange, searc
               d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
             />
           </svg>
-          <span>{tableInfo}</span>
         </div>
 
         <div
