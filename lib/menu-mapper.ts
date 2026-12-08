@@ -119,6 +119,8 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     descriptions: { en: clean(row.desc_en), bm: clean(row.desc_bm), zh: clean(row.desc_zh) },
     halal: clean(row.halal_tag),
     allergens: clean(row.allergens_ingredients),
+    allergens_en: clean(row.allergens_en), 
+    allergens_zh: clean(row.allergens_zh), 
     image: photo ?? MATCHED_IMAGES[name.toUpperCase()] ?? PLACEHOLDER_IMAGE,
     soldOut: row.sold_out === true,
   }
