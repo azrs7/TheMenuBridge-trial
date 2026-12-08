@@ -72,6 +72,8 @@ export type MenuItem = {
   descriptions: Record<Lang, string | null>
   halal: string | null
   allergens: string | null
+  allergens_en: string | null  
+  allergens_zh: string | null
   image: string
   soldOut: boolean
 }
