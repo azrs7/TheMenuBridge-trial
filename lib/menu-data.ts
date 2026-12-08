@@ -44,6 +44,16 @@ export type Translation = {
   cartAddButton: string
   cartAddedToast: string
   cartGuide: string
+  chooseNoodles: string
+  chooseTemperature: string
+  optionHot: string
+  optionCold: string
+  quantity: string
+  addedToOrder: string
+  chefPick: string
+  resetFilter: string
+  nettPriceNote: string
+  waveStaffNote: string
 }
 
 export type MenuItem = {
@@ -129,6 +139,16 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     cartAddButton: 'Add to Cart',
     cartAddedToast: 'Added to cart!',
     cartGuide: 'This does NOT send an order OR take payment. Please wave to the staff and show this order list.',
+    chooseNoodles: 'Choose Noodles',
+    chooseTemperature: 'Choose Temperature',
+    optionHot: 'Hot',
+    optionCold: 'Cold',
+    quantity: 'Quantity',
+    addedToOrder: 'Added to order!',
+    chefPick: "Chef's Pick",
+    resetFilter: 'Reset Filter',
+    nettPriceNote: 'All prices are nett in Malaysian Ringgit (RM).',
+    waveStaffNote: 'Need assistance? Please wave to our floor staff.',
   },
   bm: {
     tableInfo: 'Meja {table} • Makan Sini',
@@ -173,6 +193,16 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     cartAddButton: 'Tambah ke Troli',
     cartAddedToast: 'Ditambah ke troli!',
     cartGuide: 'Ini TIDAK menghantar pesanan ATAU mengambil bayaran. Sila lamba pelayan dan tunjukkan senarai pesanan ini.',
+    chooseNoodles: 'Pilih Mee',
+    chooseTemperature: 'Pilih Suhu',
+    optionHot: 'Panas',
+    optionCold: 'Sejuk',
+    quantity: 'Kuantiti',
+    addedToOrder: 'Ditambah ke pesanan!',
+    chefPick: 'Pilihan Chef',
+    resetFilter: 'Set Semula',
+    nettPriceNote: 'Semua harga adalah bersih dalam Ringgit Malaysia (RM).',
+    waveStaffNote: 'Perlukan bantuan? Sila lamba pelayan kami.',
   },
   zh: {
     tableInfo: '{table}号桌 • 堂食',
@@ -217,6 +247,16 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     cartAddButton: '加入订单',
     cartAddedToast: '已加入订单！',
     cartGuide: '此页面不会发送订单或进行付款。请向服务员挥手并出示此订单列表。',
+    chooseNoodles: '选择面条种类',
+    chooseTemperature: '选择温度',
+    optionHot: '热',
+    optionCold: '冷',
+    quantity: '数量',
+    addedToOrder: '已加入订单！',
+    chefPick: '主厨推荐',
+    resetFilter: '重置筛选',
+    nettPriceNote: '所有价格均以马来西亚令吉 (RM) 净价计算。',
+    waveStaffNote: '需要协助？请向我们的服务员挥手。',
   },
 }
 
