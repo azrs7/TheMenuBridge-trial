@@ -1,6 +1,7 @@
 import { MenuApp } from '@/components/menu/menu-app'
 import { MenuStatus } from '@/components/menu/menu-status'
 import { loadMenu } from '@/lib/menu-repository'
+import type { Lang } from '@/lib/menu-data'
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
 
@@ -9,9 +10,14 @@ function first(param: string | string[] | undefined): string | undefined {
   return param
 }
 
+function getLang(value: string | undefined): Lang | undefined {
+  return value === 'en' || value === 'bm' || value === 'zh' ? value : undefined
+}
+
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
   const slug = first(params.restaurant) 
+  const lang = getLang(first(params.lang))
   
   const result = await loadMenu(slug)
 
@@ -21,6 +27,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         <MenuApp
           restaurant={result.restaurant}
           items={result.items}
+          initialLang={lang}
         />
       )
     case 'missing-restaurant':

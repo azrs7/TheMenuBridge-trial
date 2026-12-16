@@ -60,6 +60,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
     if (!item) return
     addToCart({
       name: item.name,
+      name_en: item.name_en,
+      name_zh: item.name_zh,
       option: selectedOption || 'Normal',
       price: finalUnitPriceStr,
       unitPrice: finalUnitPriceNum,

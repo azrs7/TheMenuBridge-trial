@@ -2,6 +2,7 @@ import { OrderSummary } from '@/components/menu/order-summary'
 import { MenuStatus } from '@/components/menu/menu-status'
 import { CartProvider } from '@/components/menu/cart/cart-context'
 import { loadMenu } from '@/lib/menu-repository'
+import type { Lang } from '@/lib/menu-data'
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
 
@@ -10,16 +11,21 @@ function first(param: string | string[] | undefined): string | undefined {
   return param
 }
 
+function getLang(value: string | undefined): Lang | undefined {
+  return value === 'en' || value === 'bm' || value === 'zh' ? value : undefined
+}
+
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
   const slug = first(params.restaurant)
+  const lang = getLang(first(params.lang))
   const result = await loadMenu(slug)
 
   switch (result.status) {
     case 'ok':
       return (
         <CartProvider key={result.restaurant.slug} restaurantSlug={result.restaurant.slug}>
-          <OrderSummary restaurant={result.restaurant} />
+          <OrderSummary restaurant={result.restaurant} initialLang={lang} />
         </CartProvider>
       )
     case 'missing-restaurant':

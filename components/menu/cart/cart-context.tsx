@@ -5,6 +5,8 @@ import { createContext, useContext, useState, useEffect } from 'react'
 export type CartItem = {
   id: string
   name: string
+  name_en?: string | null
+  name_zh?: string | null
   option: string
   price: string
   unitPrice?: number | null

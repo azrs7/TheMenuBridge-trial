@@ -11,6 +11,7 @@ import {
   type MenuItem,
   type Restaurant,
 } from '@/lib/menu-data'
+import { useMenuLanguage } from './use-menu-language'
 import { MenuHeader } from './menu-header'
 import { CategorySidebar } from './category-sidebar'
 import { FoodCard } from './food-card'
@@ -22,10 +23,11 @@ import { CartSheet } from './cart/cart-sheet'
 type Props = {
   restaurant: Restaurant
   items: MenuItem[]
+  initialLang?: Lang
 }
 
-function MenuAppContent({ restaurant, items}: Props) {
-  const [lang, setLang] = useState<Lang>('en')
+function MenuAppContent({ restaurant, items, initialLang = 'en' }: Props) {
+  const [lang, setLang] = useMenuLanguage(initialLang)
   const [activeId, setActiveId] = useState<CategoryId>('all')
   const [search, setSearch] = useState('')
   const [fullFrame, setFullFrame] = useState(false)

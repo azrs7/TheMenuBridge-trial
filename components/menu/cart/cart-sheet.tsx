@@ -103,7 +103,7 @@ export function CartSheet({ open, onClose, lang, t, restaurantSlug }: Props) {
         </div>
         {cart.length > 0 && (
           <Link
-            href={`/order-summary?restaurant=${encodeURIComponent(restaurantSlug)}`}
+            href={`/order-summary?restaurant=${encodeURIComponent(restaurantSlug)}&lang=${lang}`}
             className="mt-2 block w-full rounded-xl bg-[#023820] py-3 text-center text-sm font-bold text-[#FFEFCB]"
           >
             Review order
