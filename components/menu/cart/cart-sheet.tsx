@@ -1,6 +1,7 @@
 'use client'
 
-import { useCart } from './cart-context'
+import Link from 'next/link'
+import { getCartItemUnitPrice, useCart } from './cart-context'
 import type { Lang, Translation } from '@/lib/menu-data'
 
 type Props = {
@@ -8,14 +9,15 @@ type Props = {
   onClose: () => void
   lang: Lang
   t: Translation
+  restaurantSlug: string
 }
 
-export function CartSheet({ open, onClose, lang, t }: Props) {
+export function CartSheet({ open, onClose, lang, t, restaurantSlug }: Props) {
   const { cart, clearCart, updateQty, removeFromCart } = useCart()
 
   const total = cart.reduce((sum, item) => {
-    const priceNum = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0
-    return sum + priceNum * item.qty
+    const unitPrice = getCartItemUnitPrice(item)
+    return sum + (unitPrice ?? 0) * item.qty
   }, 0)
 
   return (
@@ -99,6 +101,14 @@ export function CartSheet({ open, onClose, lang, t }: Props) {
             {t.backToMenu}
           </button>
         </div>
+        {cart.length > 0 && (
+          <Link
+            href={`/order-summary?restaurant=${encodeURIComponent(restaurantSlug)}`}
+            className="mt-2 block w-full rounded-xl bg-[#023820] py-3 text-center text-sm font-bold text-[#FFEFCB]"
+          >
+            Review order
+          </Link>
+        )}
       </div>
     </div>
   )

@@ -16,7 +16,7 @@ type Props = {
 
 export function FoodCard({ item, lang, t, onOpen }: Props) {
   const desc = getDescription(item, lang)
-  const optionPrice = getOptionPrice(item)
+  const optionPrice = getOptionPrice(item, lang)
 
   return (
     <article
@@ -69,6 +69,11 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
               <span className="text-xs sm:text-sm font-black text-[#EE3F24] tracking-tight">{getPrimaryPrice(item, t)}</span>
               {optionPrice && (
                 <span className="text-[10px] text-[#023820]/70 font-semibold leading-tight truncate">{optionPrice}</span>
+              )}
+              {typeof item.takeawayPrice === 'number' && (
+                <span className="text-[10px] text-[#023820]/70 font-semibold leading-tight">
+                  Bungkus / Takeaway: RM {item.takeawayPrice.toFixed(2)}
+                </span>
               )}
             </div>
             <span className="flex items-center gap-1 text-[11px] text-[#023820] font-bold bg-[#F9A11B]/30 group-hover:bg-[#F9A11B] px-2 py-0.5 rounded-lg transition-all border border-[#F9A11B]/60 flex-shrink-0">

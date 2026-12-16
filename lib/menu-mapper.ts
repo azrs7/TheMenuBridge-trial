@@ -1,4 +1,5 @@
 import type { CategoryId, MenuItem } from './menu-data'
+import { readMenuItemMetadata } from './menu-item-metadata'
 
 export type MenuItemRow = {
   id: string
@@ -31,6 +32,7 @@ export const PLACEHOLDER_IMAGE = '/images/menu/placeholder.svg'
 
 const CATEGORY_GROUPS: Record<string, Exclude<CategoryId, 'all' | 'others'>> = {
   roti: 'roti',
+  bread: 'roti',
   'roti canai': 'roti',
   capati: 'roti',
   naan: 'roti',
@@ -38,21 +40,34 @@ const CATEGORY_GROUPS: Record<string, Exclude<CategoryId, 'all' | 'others'>> = {
   thosai: 'roti',
   'bombay toast': 'roti',
   'nasi goreng': 'rice',
+  nasi: 'rice',
+  rice: 'rice',
+  'rice dishes': 'rice',
   'nasi lemak': 'rice',
   'nasi briyani': 'rice',
   'nasi campur': 'rice',
   'mee / bihun / kuey teow': 'noodles',
+  mee: 'noodles',
+  noodles: 'noodles',
+  noodle: 'noodles',
   'mee / bee hoon': 'noodles',
   maggi: 'noodles',
   ayam: 'mains',
+  mains: 'mains',
+  lauk: 'mains',
   'daging / sotong / udang': 'mains',
   ikan: 'mains',
   telur: 'mains',
   tandoori: 'mains',
   sup: 'soups',
+  soups: 'soups',
   tomyam: 'soups',
   sayur: 'vegetables',
+  vegetable: 'vegetables',
+  vegetables: 'vegetables',
   minuman: 'beverages',
+  beverages: 'beverages',
+  drinks: 'beverages',
   'minuman special': 'beverages',
   'fresh juice': 'beverages',
   'shake drinks': 'beverages',
@@ -96,6 +111,7 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
   const name_zh = clean(row.name_zh) ?? '-'
   const optionPrice = toNumber(row.price_option)
   const photo = clean(row.photo_url)
+  const metadata = readMenuItemMetadata(row.price_note)
 
   return {
     id: row.id,
@@ -115,7 +131,10 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
           price: optionPrice 
         } 
       : null,
-    priceNote: clean(row.price_note),
+    priceNote: metadata.priceNote,
+    spiceLevel: metadata.spiceLevel,
+    vegetarian: metadata.vegetarian,
+    takeawayPrice: metadata.takeawayPrice,
     descriptions: { en: clean(row.desc_en), bm: clean(row.desc_bm), zh: clean(row.desc_zh) },
     halal: clean(row.halal_tag),
     allergens: clean(row.allergens_ingredients),

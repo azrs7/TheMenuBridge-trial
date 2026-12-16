@@ -69,6 +69,9 @@ export type MenuItem = {
     price: number 
   } | null
   priceNote: string | null
+  spiceLevel?: number
+  vegetarian?: boolean
+  takeawayPrice?: number | null
   descriptions: Record<Lang, string | null>
   halal: string | null
   allergens: string | null
@@ -78,7 +81,7 @@ export type MenuItem = {
   soldOut: boolean
 }
 
-export type Restaurant = { slug: string; restaurant: string }
+export type Restaurant = { slug: string; name: string }
 
 export const LANGUAGES: { code: Lang; label: string }[] = [
   { code: 'en', label: 'EN' },

@@ -43,7 +43,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   const desc = item ? getDescription(item, lang) : ''
   
   const basePriceStr = item ? getPrimaryPrice(item, t) : ''
-  const basePriceNum = item?.price || 0
+  const basePriceNum = item?.price ?? null
   
   const optionPriceStr = item ? getOptionPrice(item, lang) : null
 
@@ -62,6 +62,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
       name: item.name,
       option: selectedOption || 'Normal',
       price: finalUnitPriceStr,
+      unitPrice: finalUnitPriceNum,
     }, qty)
     onClose()
     alert(t.addedToOrder)
@@ -124,6 +125,11 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
                 {optionPriceStr && !selectedOption && (
                   <span className="text-[11px] font-semibold text-[#023820]/70 whitespace-nowrap">
                     {optionPriceStr}
+                  </span>
+                )}
+                {typeof item.takeawayPrice === 'number' && (
+                  <span className="text-[11px] font-semibold text-[#023820]/70 whitespace-nowrap">
+                    Bungkus / Takeaway: RM {item.takeawayPrice.toFixed(2)}
                   </span>
                 )}
               </div>

@@ -1,0 +1,170 @@
+'use client'
+
+import Link from 'next/link'
+import { ArrowLeft, Info, ShoppingBag, Trash2 } from 'lucide-react'
+import { useCart, getCartItemUnitPrice } from './cart/cart-context'
+import type { Restaurant } from '@/lib/menu-data'
+
+type Props = {
+  restaurant: Restaurant
+}
+
+export function OrderSummary({ restaurant }: Props) {
+  const { cart, hydrated, updateQty, removeFromCart } = useCart()
+  const total = cart.reduce((sum, item) => {
+    const unitPrice = getCartItemUnitPrice(item)
+    return sum + (unitPrice ?? 0) * item.qty
+  }, 0)
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0)
+  const backHref = `/?restaurant=${encodeURIComponent(restaurant.slug)}`
+
+  return (
+    <div className="min-h-screen bg-[#FFF4E6] text-[#023820]">
+      <div className="min-h-screen flex flex-col items-center justify-start p-0 sm:p-4">
+        <main className="w-full max-w-md bg-[#FFF4E6] sm:rounded-3xl sm:shadow-2xl overflow-hidden h-dvh sm:h-[844px] flex flex-col border-0 sm:border-4 sm:border-[#023820]/15">
+          <header className="shrink-0 bg-[#EE3F24] px-4 pt-4 pb-4 text-[#FFEFCB] shadow-md">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-[#F9A11B] bg-[#FFEFCB] p-2 shadow-sm">
+                  <svg className="h-8 w-8 text-[#EE3F24]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M4 19h16v2H4zM4 15c0-4.42 3.58-8 8-8s8 3.58 8 8v2H4v-2zm8-6a5.98 5.98 0 00-5.66 4h11.32A5.98 5.98 0 0012 9zm0-5c.83 0 1.5-.67 1.5-1.5S12.83 1 12 1s-1.5.67-1.5 1.5S11.17 4 12 4z" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[#FFEFCB]/85">{restaurant.name}</p>
+                  <h1 className="text-xl font-black leading-tight tracking-tight">Order summary</h1>
+                </div>
+              </div>
+
+              <Link
+                href={backHref}
+                className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#F9A11B]/60 bg-[#FFEFCB] px-3 text-xs font-extrabold text-[#023820] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back to menu</span>
+              </Link>
+            </div>
+
+            <div className="mt-4 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F9A11B]/60 bg-[#FFEFCB] px-3 py-1 text-xs font-bold text-[#023820]">
+                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                {hydrated ? `${totalQty} ${totalQty === 1 ? 'item' : 'items'}` : 'Loading items'}
+              </span>
+              <span className="text-xs font-medium text-[#FFEFCB]/85">Show this list to staff</span>
+            </div>
+          </header>
+
+          <section className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-4">
+            <aside className="flex gap-3 rounded-2xl border border-[#F9A11B]/50 bg-[#FFEFCB] p-3.5 shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F9A11B]/30 text-[#023820]">
+                <Info className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="self-center text-sm font-medium leading-relaxed text-[#023820]/90">
+                This list is for showing staff. It does not submit an order or process payment.
+              </p>
+            </aside>
+
+            {!hydrated ? (
+              <div className="flex flex-col gap-3" aria-hidden="true">
+                {[0, 1].map((index) => (
+                  <div key={index} className="h-36 animate-pulse rounded-2xl border border-[#023820]/10 bg-[#FFEFCB]" />
+                ))}
+              </div>
+            ) : cart.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#023820]/20 bg-white/40 px-6 py-10 text-center">
+                <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFEFCB] text-[#EE3F24]">
+                  <ShoppingBag className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <p className="text-base font-extrabold">Your cart is empty</p>
+                <p className="mt-1 text-sm text-[#023820]/65">Choose items from the menu to add them here.</p>
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {cart.map((item) => {
+                  const unitPrice = getCartItemUnitPrice(item)
+                  return (
+                    <li
+                      key={item.id}
+                      className="rounded-2xl border border-[#F9A11B]/45 bg-[#FFEFCB] p-3.5 shadow-sm"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="break-words text-lg font-black leading-snug text-[#023820]">{item.name}</h2>
+                          {item.option && item.option !== 'Normal' && (
+                            <span className="mt-2 inline-flex rounded-lg border border-[#F9A11B]/50 bg-white/60 px-2.5 py-1 text-xs font-extrabold text-[#EE3F24]">
+                              {item.option}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(item.id)}
+                          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#EE3F24]/25 bg-white/65 px-2.5 text-xs font-bold text-[#C4311B] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE3F24]"
+                          aria-label={`Remove ${item.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          Remove
+                        </button>
+                      </div>
+
+                      <div className="mt-3 flex items-end justify-between gap-3 border-t border-[#023820]/10 pt-3">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#023820]/55">Unit price</p>
+                          <p className="font-extrabold text-[#EE3F24]">{item.price}</p>
+                          <p className="mt-1 text-xs font-semibold text-[#023820]/75">
+                            Subtotal:{' '}
+                            {unitPrice === null ? (
+                              <span className="font-extrabold text-[#EE3F24]">TBA</span>
+                            ) : (
+                              `RM ${(unitPrice * item.qty).toFixed(2)}`
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#023820]/10 bg-white/60 p-1">
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.id, -1)}
+                            className="h-10 w-10 rounded-lg bg-[#FFF4E6] text-lg font-black text-[#023820] transition hover:bg-[#F9A11B]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE3F24]"
+                            aria-label={`Decrease ${item.name} quantity`}
+                          >
+                            -
+                          </button>
+                          <span className="min-w-7 text-center text-base font-black" aria-label={`Quantity ${item.qty}`}>
+                            {item.qty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQty(item.id, 1)}
+                            className="h-10 w-10 rounded-lg bg-[#EE3F24] text-lg font-black text-white transition hover:bg-[#D9341D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F9A11B]"
+                            aria-label={`Increase ${item.name} quantity`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+
+          <footer className="shrink-0 border-t border-[#023820]/10 bg-[#FFF4E6] px-3 pb-3 pt-2">
+            <div className="rounded-2xl border border-[#F9A11B]/55 bg-[#FFEFCB] p-4 shadow-sm">
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-sm font-extrabold text-[#023820]">Estimated total</p>
+                  <p className="mt-1 text-xs font-medium text-[#023820]/65">TBA items are not included.</p>
+                </div>
+                <p className="shrink-0 text-2xl font-black tabular-nums text-[#EE3F24]">
+                  {hydrated ? `RM ${total.toFixed(2)}` : 'RM —'}
+                </p>
+              </div>
+            </div>
+          </footer>
+        </main>
+      </div>
+    </div>
+  )
+}

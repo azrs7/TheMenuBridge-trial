@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   CATEGORY_ORDER,
@@ -89,6 +90,7 @@ function MenuAppContent({ restaurant, items}: Props) {
     : activeId === 'all'
       ? t.allMenuDesc
       : `${t.categories[activeId]} {t.selection}`
+  const ownerLoginHref = `/owner/login?restaurant=${encodeURIComponent(restaurant.slug)}`
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-start p-0 sm:p-4">
@@ -180,6 +182,12 @@ function MenuAppContent({ restaurant, items}: Props) {
               </div>
               <p className="text-[11px]">{t.nettPriceNote}</p>
               <p className="text-[10px] text-[#023820]/50">{t.waveStaffNote}</p>
+              <Link
+                href={ownerLoginHref}
+                className="mt-3 text-[11px] font-medium text-[#023820]/45 underline-offset-2 transition hover:text-[#023820]/75 hover:underline"
+              >
+                Owner login
+              </Link>
             </footer>
           </section>
         </div>
@@ -206,11 +214,12 @@ function MenuAppContent({ restaurant, items}: Props) {
 
         <DishSheet item={selected} open={sheetOpen} lang={lang} t={t} onClose={closeDish} />
         
-        <CartSheet 
-          open={cartOpen} 
-          onClose={() => setCartOpen(false)} 
-          lang={lang} 
-          t={t} 
+        <CartSheet
+          open={cartOpen}
+          onClose={() => setCartOpen(false)}
+          lang={lang}
+          t={t}
+          restaurantSlug={restaurant.slug}
         />
 
       </main>
@@ -220,7 +229,7 @@ function MenuAppContent({ restaurant, items}: Props) {
 
 export function MenuApp(props: Props) {
   return (
-    <CartProvider>
+    <CartProvider key={props.restaurant.slug} restaurantSlug={props.restaurant.slug}>
       <MenuAppContent {...props} />
     </CartProvider>
   )
