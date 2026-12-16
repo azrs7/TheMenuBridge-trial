@@ -14,10 +14,16 @@ function getLang(value: string | undefined): Lang | undefined {
   return value === 'en' || value === 'bm' || value === 'zh' ? value : undefined
 }
 
+function getTableNumber(value: string | undefined): string | undefined {
+  const tableNumber = value?.trim()
+  return tableNumber || undefined
+}
+
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams
   const slug = first(params.restaurant) 
   const lang = getLang(first(params.lang))
+  const tableNumber = getTableNumber(first(params.table))
   
   const result = await loadMenu(slug)
 
@@ -28,6 +34,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           restaurant={result.restaurant}
           items={result.items}
           initialLang={lang}
+          tableNumber={tableNumber}
         />
       )
     case 'missing-restaurant':

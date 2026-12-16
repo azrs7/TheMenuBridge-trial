@@ -73,22 +73,6 @@ const CATEGORY_GROUPS: Record<string, Exclude<CategoryId, 'all' | 'others'>> = {
   'shake drinks': 'beverages',
 }
 
-const MATCHED_IMAGES: Record<string, string> = {
-  'NASI LEMAK BIASA': '/images/menu/nasi-lemak.png',
-  'NASI GORENG KAMPUNG': '/images/menu/nasi-goreng.png',
-  'TEH O AIS LIMAU': '/images/menu/iced-lemon-tea.png',
-  'TEH O LEMON': '/images/menu/iced-lemon-tea.png',
-  'LEMON': '/images/menu/iced-lemon-tea.png',
-  'TEH / KOPI TARIK': '/images/menu/teh-tarik.png',
-  'TEH': '/images/menu/teh-tarik.png',
-  'CENDOL': '/images/menu/cendol.png',
-  'CHAR KWAY TEOW': '/images/menu/char-kway-teow.png',
-  'CHICKEN RICE': '/images/menu/chicken-rice.png',
-  'CURRY LAKSA': '/images/menu/curry-laksa.png',
-  'CURRY PUFF': '/images/menu/curry-puff.png',
-  'RENDANG': '/images/menu/rendang.png',
-}
-
 const clean = (value: string | null | undefined) => {
   const trimmed = value?.trim()
   return trimmed ? trimmed : null
@@ -140,7 +124,7 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     allergens: clean(row.allergens_ingredients),
     allergens_en: clean(row.allergens_en), 
     allergens_zh: clean(row.allergens_zh), 
-    image: photo ?? MATCHED_IMAGES[name.toUpperCase()] ?? PLACEHOLDER_IMAGE,
+    image: photo ?? PLACEHOLDER_IMAGE,
     soldOut: row.sold_out === true,
   }
 }

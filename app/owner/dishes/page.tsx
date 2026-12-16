@@ -8,6 +8,7 @@ import { useOwnerSession } from '@/components/owner/use-owner-session'
 import { createBrowserSupabase } from '@/lib/supabase/client'
 import { CATEGORY_ORDER, formatPrice, type CategoryId, type MenuItem } from '@/lib/menu-data'
 import { MENU_ITEM_COLUMNS, mapMenuRow, type MenuItemRow } from '@/lib/menu-mapper'
+import { DishImage } from '@/components/menu/dish-image'
 
 const CATEGORY_LABELS: Record<Exclude<CategoryId, 'all'>, string> = {
   roti: 'Roti / Bread',
@@ -168,31 +169,34 @@ export default function OwnerDishesPage() {
                             <div className="flex items-start justify-between gap-3">
                               <Link
                                 href={`/owner/dishes/${encodeURIComponent(dish.id)}`}
-                                className="min-w-0 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE3F24]"
+                                className="flex min-w-0 flex-1 items-start gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EE3F24]"
                               >
-                                <h3 className="break-words text-base font-black leading-snug">{dish.name}</h3>
-                                <p className="mt-1 text-sm font-extrabold text-[#EE3F24]">{priceText}</p>
-                                {typeof dish.takeawayPrice === 'number' && (
-                                  <p className="mt-0.5 text-xs font-semibold text-[#023820]/70">
-                                    Bungkus / Takeaway: RM {dish.takeawayPrice.toFixed(2)}
-                                  </p>
-                                )}
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                  {missingTranslation && (
-                                    <span className="rounded-full border border-[#F9A11B]/60 bg-white/65 px-2 py-1 text-[10px] font-bold text-[#794B00]">
-                                      Bahasa Melayu sahaja / Malay only
-                                    </span>
+                                <DishImage imageUrl={dish.image} alt={dish.name} className="h-14 w-14" />
+                                <div className="min-w-0">
+                                  <h3 className="break-words text-base font-black leading-snug">{dish.name}</h3>
+                                  <p className="mt-1 text-sm font-extrabold text-[#EE3F24]">{priceText}</p>
+                                  {typeof dish.takeawayPrice === 'number' && (
+                                    <p className="mt-0.5 text-xs font-semibold text-[#023820]/70">
+                                      Bungkus / Takeaway: RM {dish.takeawayPrice.toFixed(2)}
+                                    </p>
                                   )}
-                                  {dish.vegetarian && (
-                                    <span className="rounded-full bg-[#023820]/10 px-2 py-1 text-[10px] font-bold">
-                                      Sayur / Vegetarian
-                                    </span>
-                                  )}
-                                  {dish.spiceLevel !== undefined && dish.spiceLevel > 0 && (
-                                    <span className="rounded-full bg-[#EE3F24]/10 px-2 py-1 text-[10px] font-bold text-[#A52715]">
-                                      Pedas / Spice: {dish.spiceLevel}/3
-                                    </span>
-                                  )}
+                                  <div className="mt-2 flex flex-wrap gap-1.5">
+                                    {missingTranslation && (
+                                      <span className="rounded-full border border-[#F9A11B]/60 bg-white/65 px-2 py-1 text-[10px] font-bold text-[#794B00]">
+                                        Bahasa Melayu sahaja / Malay only
+                                      </span>
+                                    )}
+                                    {dish.vegetarian && (
+                                      <span className="rounded-full bg-[#023820]/10 px-2 py-1 text-[10px] font-bold">
+                                        Sayur / Vegetarian
+                                      </span>
+                                    )}
+                                    {dish.spiceLevel !== undefined && dish.spiceLevel > 0 && (
+                                      <span className="rounded-full bg-[#EE3F24]/10 px-2 py-1 text-[10px] font-bold text-[#A52715]">
+                                        Pedas / Spice: {dish.spiceLevel}/3
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </Link>
 

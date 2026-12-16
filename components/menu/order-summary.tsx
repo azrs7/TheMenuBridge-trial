@@ -1,18 +1,23 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect } from 'react'
 import { ArrowLeft, Info, ShoppingBag, Trash2 } from 'lucide-react'
 import { useCart, getCartItemUnitPrice } from './cart/cart-context'
-import { LANGUAGES, type Lang, type Restaurant } from '@/lib/menu-data'
+import { LANGUAGES, type Lang, type MenuItem, type Restaurant } from '@/lib/menu-data'
 import { useMenuLanguage } from './use-menu-language'
+import { DishImage } from './dish-image'
 
 type Props = {
   restaurant: Restaurant
+  items: MenuItem[]
   initialLang?: Lang
+  tableNumber?: string
 }
 
 const COPY: Record<Lang, {
   title: string
+  table: string
   back: string
   showStaff: string
   item: string
@@ -33,6 +38,7 @@ const COPY: Record<Lang, {
 }> = {
   en: {
     title: 'Order summary',
+    table: 'Table',
     back: 'Back to menu',
     showStaff: 'Show this list to staff',
     item: 'item',
@@ -53,6 +59,7 @@ const COPY: Record<Lang, {
   },
   bm: {
     title: 'Ringkasan pesanan',
+    table: 'Meja',
     back: 'Kembali ke menu',
     showStaff: 'Tunjukkan senarai ini kepada kakitangan',
     item: 'hidangan',
@@ -73,6 +80,7 @@ const COPY: Record<Lang, {
   },
   zh: {
     title: '订单摘要',
+    table: '桌号',
     back: '返回菜单',
     showStaff: '请将此清单出示给工作人员',
     item: '道餐品',
@@ -93,16 +101,23 @@ const COPY: Record<Lang, {
   },
 }
 
-export function OrderSummary({ restaurant, initialLang = 'en' }: Props) {
+export function OrderSummary({ restaurant, items, initialLang = 'en', tableNumber }: Props) {
   const [lang, setLang] = useMenuLanguage(initialLang)
-  const { cart, hydrated, updateQty, removeFromCart } = useCart()
+  const { cart, hydrated, updateQty, removeFromCart, refreshCartImages } = useCart()
   const t = COPY[lang]
+  const tableText = tableNumber ? `${t.table} ${tableNumber}` : ''
   const total = cart.reduce((sum, item) => {
     const unitPrice = getCartItemUnitPrice(item)
     return sum + (unitPrice ?? 0) * item.qty
   }, 0)
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0)
-  const backHref = `/?restaurant=${encodeURIComponent(restaurant.slug)}&lang=${lang}`
+  const backParams = new URLSearchParams({ restaurant: restaurant.slug, lang })
+  if (tableNumber) backParams.set('table', tableNumber)
+  const backHref = `/?${backParams.toString()}`
+
+  useEffect(() => {
+    if (hydrated) refreshCartImages(items)
+  }, [hydrated, items, refreshCartImages])
 
   return (
     <div className="min-h-screen bg-[#FFF4E6] text-[#023820]">
@@ -163,6 +178,11 @@ export function OrderSummary({ restaurant, initialLang = 'en' }: Props) {
                   ? `${totalQty} ${lang === 'en' && totalQty === 1 ? t.item : t.items}`
                   : t.loading}
               </span>
+              {tableNumber && (
+                <span className="inline-flex min-h-7 items-center rounded-full border border-[#F9A11B]/60 bg-[#023820] px-3 py-1 text-xs font-extrabold text-[#FFEFCB]">
+                  {tableText}
+                </span>
+              )}
               <span className="text-xs font-medium text-[#FFEFCB]/85">{t.showStaff}</span>
             </div>
           </header>
@@ -222,16 +242,19 @@ export function OrderSummary({ restaurant, initialLang = 'en' }: Props) {
                       className="rounded-2xl border border-[#F9A11B]/45 bg-[#FFEFCB] p-3.5 shadow-sm"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="break-words text-lg font-black leading-snug text-[#023820]">{item.name}</h2>
-                          {showTranslatedName && (
-                            <p className="mt-0.5 break-words text-sm font-bold text-[#EE3F24]">{translatedName}</p>
-                          )}
-                          {item.option && item.option !== 'Normal' && (
-                            <span className="mt-2 inline-flex rounded-lg border border-[#F9A11B]/50 bg-white/60 px-2.5 py-1 text-xs font-extrabold text-[#EE3F24]">
-                              {option}
-                            </span>
-                          )}
+                        <div className="flex min-w-0 items-start gap-3">
+                          <DishImage imageUrl={item.image_url} alt={item.name} className="h-14 w-14" />
+                          <div className="min-w-0">
+                            <h2 className="break-words text-lg font-black leading-snug text-[#023820]">{item.name}</h2>
+                            {showTranslatedName && (
+                              <p className="mt-0.5 break-words text-sm font-bold text-[#EE3F24]">{translatedName}</p>
+                            )}
+                            {item.option && item.option !== 'Normal' && (
+                              <span className="mt-2 inline-flex rounded-lg border border-[#F9A11B]/50 bg-white/60 px-2.5 py-1 text-xs font-extrabold text-[#EE3F24]">
+                                {option}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <button
                           type="button"

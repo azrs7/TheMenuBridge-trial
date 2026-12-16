@@ -12,6 +12,7 @@ import {
   type OwnerDishPayload,
 } from '@/lib/owner-dish-form'
 import type { MenuItemRow } from '@/lib/menu-mapper'
+import { DishImage } from '@/components/menu/dish-image'
 
 type Props = {
   mode: 'add' | 'edit'
@@ -161,16 +162,14 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
           </div>
         </div>
 
-        {values.photoUrl.trim() && (
-          <div className="flex items-center gap-3 rounded-xl border border-[#023820]/10 bg-white/60 p-2.5">
-            <img
-              src={values.photoUrl}
-              alt="Pratonton hidangan / Dish preview"
-              className="h-14 w-14 rounded-lg object-cover"
-            />
-            <span className="break-all text-xs text-[#023820]/70">Pratonton foto / Photo preview</span>
-          </div>
-        )}
+        <div className="flex items-center gap-3 rounded-xl border border-[#023820]/10 bg-white/60 p-2.5">
+          <DishImage
+            imageUrl={values.photoUrl}
+            alt="Pratonton hidangan / Dish preview"
+            className="h-14 w-14"
+          />
+          <span className="break-all text-xs text-[#023820]/70">Pratonton foto / Photo preview</span>
+        </div>
       </section>
 
       <section className={sectionClass}>

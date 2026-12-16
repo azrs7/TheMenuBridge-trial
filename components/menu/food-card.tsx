@@ -6,6 +6,7 @@ import {
   type MenuItem,
   type Translation,
 } from '@/lib/menu-data'
+import { DishImage } from './dish-image'
 
 type Props = {
   item: MenuItem
@@ -29,15 +30,14 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
         onClick={() => onOpen(item)}
         className="w-full text-left p-2.5 flex gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F9A11B] rounded-2xl"
       >
-        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#023820]/10 flex-shrink-0 relative shadow-inner">
-          <img
-            src={item.image || '/placeholder.svg'}
-            alt={item.name}
-            loading="lazy"
-            className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
-              item.soldOut ? 'grayscale' : ''
-            }`}
-          />
+        <DishImage
+          imageUrl={item.image}
+          alt={item.name}
+          className="w-20 h-20 sm:w-24 sm:h-24"
+          imageClassName={`group-hover:scale-105 transition-transform duration-300 ${
+            item.soldOut ? 'grayscale' : ''
+          }`}
+        >
           {item.soldOut ? (
             <div className="absolute top-1 left-1 bg-[#023820] text-[#FFEFCB] text-[9px] font-extrabold px-1.5 py-px rounded-md shadow-sm">
               {t.soldOut}
@@ -49,7 +49,7 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
               </div>
             )
           )}
-        </div>
+        </DishImage>
 
         <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
           <div>

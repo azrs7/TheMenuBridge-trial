@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { getCartItemUnitPrice, useCart } from './cart-context'
 import type { Lang, Translation } from '@/lib/menu-data'
+import { DishImage } from '../dish-image'
 
 type Props = {
   open: boolean
@@ -10,9 +11,10 @@ type Props = {
   lang: Lang
   t: Translation
   restaurantSlug: string
+  tableNumber?: string
 }
 
-export function CartSheet({ open, onClose, lang, t, restaurantSlug }: Props) {
+export function CartSheet({ open, onClose, lang, t, restaurantSlug, tableNumber }: Props) {
   const { cart, clearCart, updateQty, removeFromCart } = useCart()
 
   const total = cart.reduce((sum, item) => {
@@ -57,11 +59,14 @@ export function CartSheet({ open, onClose, lang, t, restaurantSlug }: Props) {
                   ✕
                 </button>
 
-                <div className="pr-6">
-                  <p className="font-bold text-sm">{item.name}</p>
-                  {item.option && item.option !== 'Normal' && (
-                    <p className="text-xs text-[#EE3F24] font-semibold">{item.option}</p>
-                  )}
+                <div className="flex items-start gap-3 pr-6">
+                  <DishImage imageUrl={item.image_url} alt={item.name} className="h-12 w-12" />
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm">{item.name}</p>
+                    {item.option && item.option !== 'Normal' && (
+                      <p className="text-xs text-[#EE3F24] font-semibold">{item.option}</p>
+                    )}
+                  </div>
                 </div>
                 
                 <div className="flex items-center justify-between mt-1 border-t border-[#023820]/5 pt-2">
@@ -103,7 +108,9 @@ export function CartSheet({ open, onClose, lang, t, restaurantSlug }: Props) {
         </div>
         {cart.length > 0 && (
           <Link
-            href={`/order-summary?restaurant=${encodeURIComponent(restaurantSlug)}&lang=${lang}`}
+            href={`/order-summary?restaurant=${encodeURIComponent(restaurantSlug)}&lang=${lang}${
+              tableNumber ? `&table=${encodeURIComponent(tableNumber)}` : ''
+            }`}
             className="mt-2 block w-full rounded-xl bg-[#023820] py-3 text-center text-sm font-bold text-[#FFEFCB]"
           >
             Review order

@@ -1,12 +1,15 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useCallback, useContext, useState, useEffect } from 'react'
+import type { MenuItem } from '@/lib/menu-data'
 
 export type CartItem = {
   id: string
+  menuItemId?: string
   name: string
   name_en?: string | null
   name_zh?: string | null
+  image_url?: string | null
   option: string
   price: string
   unitPrice?: number | null
@@ -20,6 +23,7 @@ type CartContextType = {
   updateQty: (id: string, delta: number) => void
   removeFromCart: (id: string) => void
   clearCart: () => void
+  refreshCartImages: (items: Pick<MenuItem, 'id' | 'name' | 'image'>[]) => void
 }
 
 const CartContext = createContext<CartContextType | null>(null)
@@ -73,8 +77,34 @@ export function CartProvider({
 
   const clearCart = () => saveCart([])
 
+  const refreshCartImages = useCallback(
+    (menuItems: Pick<MenuItem, 'id' | 'name' | 'image'>[]) => {
+      const byId = new Map(menuItems.map((item) => [item.id, item]))
+      const byName = new Map(menuItems.map((item) => [item.name, item]))
+      let changed = false
+
+      const updatedCart = cart.map((cartItem) => {
+        const menuItem =
+          (cartItem.menuItemId ? byId.get(cartItem.menuItemId) : undefined) ?? byName.get(cartItem.name)
+        if (!menuItem) return cartItem
+        if (cartItem.menuItemId === menuItem.id && cartItem.image_url === menuItem.image) return cartItem
+
+        changed = true
+        return { ...cartItem, menuItemId: menuItem.id, image_url: menuItem.image }
+      })
+
+      if (changed) {
+        setCart(updatedCart)
+        localStorage.setItem(storageKey, JSON.stringify(updatedCart))
+      }
+    },
+    [cart, storageKey],
+  )
+
   return (
-    <CartContext.Provider value={{ cart, hydrated, addToCart, updateQty, removeFromCart, clearCart }}>
+    <CartContext.Provider
+      value={{ cart, hydrated, addToCart, updateQty, removeFromCart, clearCart, refreshCartImages }}
+    >
       {children}
     </CartContext.Provider>
   )

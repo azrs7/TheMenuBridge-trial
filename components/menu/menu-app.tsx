@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CATEGORY_ORDER,
   TRANSLATIONS,
@@ -24,9 +24,10 @@ type Props = {
   restaurant: Restaurant
   items: MenuItem[]
   initialLang?: Lang
+  tableNumber?: string
 }
 
-function MenuAppContent({ restaurant, items, initialLang = 'en' }: Props) {
+function MenuAppContent({ restaurant, items, initialLang = 'en', tableNumber }: Props) {
   const [lang, setLang] = useMenuLanguage(initialLang)
   const [activeId, setActiveId] = useState<CategoryId>('all')
   const [search, setSearch] = useState('')
@@ -35,10 +36,14 @@ function MenuAppContent({ restaurant, items, initialLang = 'en' }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [toastVisible, setToastVisible] = useState(false)
 
-  const { cart } = useCart()
+  const { cart, hydrated, refreshCartImages } = useCart()
   const [cartOpen, setCartOpen] = useState(false)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const scrollRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (hydrated) refreshCartImages(items)
+  }, [hydrated, items, refreshCartImages])
 
   const t = TRANSLATIONS[lang]
   const query = search.trim().toLowerCase()
@@ -116,6 +121,7 @@ function MenuAppContent({ restaurant, items, initialLang = 'en' }: Props) {
         <MenuHeader
           t={t}
           restaurantName={restaurant.name}
+          tableNumber={tableNumber}
           lang={lang}
           onLangChange={setLang}
           search={search}
@@ -222,6 +228,7 @@ function MenuAppContent({ restaurant, items, initialLang = 'en' }: Props) {
           lang={lang}
           t={t}
           restaurantSlug={restaurant.slug}
+          tableNumber={tableNumber}
         />
 
       </main>

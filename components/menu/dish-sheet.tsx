@@ -11,6 +11,7 @@ import {
   type Translation,
 } from '@/lib/menu-data'
 import { useCart } from './cart/cart-context'
+import { DishImage } from './dish-image'
 
 type Props = {
   item: MenuItem | null
@@ -59,9 +60,11 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   const handleAddToCart = () => {
     if (!item) return
     addToCart({
+      menuItemId: item.id,
       name: item.name,
       name_en: item.name_en,
       name_zh: item.name_zh,
+      image_url: item.image,
       option: selectedOption || 'Normal',
       price: finalUnitPriceStr,
       unitPrice: finalUnitPriceNum,
@@ -98,18 +101,18 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
         {item && (
           <>
-            <div className="relative w-full h-42 mt-4 rounded-2xl overflow-hidden bg-[#023820]/10 mb-3 shadow-inner">
-              <img
-                src={item.image || '/placeholder.svg'}
-                alt={item.name}
-                className={`w-full h-full object-cover ${item.soldOut ? 'grayscale' : ''}`}
-              />
+            <DishImage
+              imageUrl={item.image}
+              alt={item.name}
+              className="mt-4 mb-3 h-42 w-full rounded-2xl"
+              imageClassName={item.soldOut ? 'grayscale' : ''}
+            >
               {item.soldOut && (
                 <div className="absolute top-2 left-2 bg-[#023820] text-[#FFEFCB] text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow">
                   {t.soldOut}
                 </div>
               )}
-            </div>
+            </DishImage>
 
             <div className="flex items-start justify-between gap-2 mb-1.5">
               <div className="flex-1 min-w-0">
