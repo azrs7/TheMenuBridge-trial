@@ -7,6 +7,7 @@ export type CartItem = {
   id: string
   menuItemId?: string
   name: string
+  category?: string | null
   name_en?: string | null
   name_zh?: string | null
   image_url?: string | null
@@ -23,7 +24,7 @@ type CartContextType = {
   updateQty: (id: string, delta: number) => void
   removeFromCart: (id: string) => void
   clearCart: () => void
-  refreshCartImages: (items: Pick<MenuItem, 'id' | 'name' | 'image'>[]) => void
+  refreshCartImages: (items: Pick<MenuItem, 'id' | 'name' | 'category' | 'image'>[]) => void
 }
 
 const CartContext = createContext<CartContextType | null>(null)
@@ -78,7 +79,7 @@ export function CartProvider({
   const clearCart = () => saveCart([])
 
   const refreshCartImages = useCallback(
-    (menuItems: Pick<MenuItem, 'id' | 'name' | 'image'>[]) => {
+    (menuItems: Pick<MenuItem, 'id' | 'name' | 'category' | 'image'>[]) => {
       const byId = new Map(menuItems.map((item) => [item.id, item]))
       const byName = new Map(menuItems.map((item) => [item.name, item]))
       let changed = false
@@ -87,10 +88,19 @@ export function CartProvider({
         const menuItem =
           (cartItem.menuItemId ? byId.get(cartItem.menuItemId) : undefined) ?? byName.get(cartItem.name)
         if (!menuItem) return cartItem
-        if (cartItem.menuItemId === menuItem.id && cartItem.image_url === menuItem.image) return cartItem
+        if (
+          cartItem.menuItemId === menuItem.id &&
+          cartItem.image_url === menuItem.image &&
+          cartItem.category === menuItem.category
+        ) return cartItem
 
         changed = true
-        return { ...cartItem, menuItemId: menuItem.id, image_url: menuItem.image }
+        return {
+          ...cartItem,
+          menuItemId: menuItem.id,
+          image_url: menuItem.image,
+          category: menuItem.category,
+        }
       })
 
       if (changed) {

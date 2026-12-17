@@ -62,7 +62,9 @@ export function CartSheet({ open, onClose, lang, t, restaurantSlug, tableNumber 
                 <div className="flex items-start gap-3 pr-6">
                   <DishImage imageUrl={item.image_url} alt={item.name} className="h-12 w-12" />
                   <div className="min-w-0">
-                    <p className="font-bold text-sm">{item.name}</p>
+                    <p className="break-words font-bold text-sm">
+                      {item.category ? `${item.category} - ${item.name}` : item.name}
+                    </p>
                     {item.option && item.option !== 'Normal' && (
                       <p className="text-xs text-[#EE3F24] font-semibold">{item.option}</p>
                     )}

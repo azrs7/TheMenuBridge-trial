@@ -222,11 +222,7 @@ export function OrderSummary({ restaurant, items, initialLang = 'en', tableNumbe
               <ul className="flex flex-col gap-3">
                 {cart.map((item) => {
                   const unitPrice = getCartItemUnitPrice(item)
-                  const translatedName = lang === 'en' ? item.name_en : lang === 'zh' ? item.name_zh : null
-                  const showTranslatedName =
-                    translatedName?.trim() &&
-                    translatedName.trim() !== '-' &&
-                    translatedName.trim() !== item.name.trim()
+                  const displayName = item.category ? `${item.category} - ${item.name}` : item.name
                   const option = item.option.toLowerCase() === 'hot'
                     ? lang === 'bm' ? 'Panas' : lang === 'zh' ? '热' : item.option
                     : item.option.toLowerCase() === 'cold'
@@ -245,10 +241,7 @@ export function OrderSummary({ restaurant, items, initialLang = 'en', tableNumbe
                         <div className="flex min-w-0 items-start gap-3">
                           <DishImage imageUrl={item.image_url} alt={item.name} className="h-14 w-14" />
                           <div className="min-w-0">
-                            <h2 className="break-words text-lg font-black leading-snug text-[#023820]">{item.name}</h2>
-                            {showTranslatedName && (
-                              <p className="mt-0.5 break-words text-sm font-bold text-[#EE3F24]">{translatedName}</p>
-                            )}
+                            <h2 className="break-words text-lg font-black leading-snug text-[#023820]">{displayName}</h2>
                             {item.option && item.option !== 'Normal' && (
                               <span className="mt-2 inline-flex rounded-lg border border-[#F9A11B]/50 bg-white/60 px-2.5 py-1 text-xs font-extrabold text-[#EE3F24]">
                                 {option}

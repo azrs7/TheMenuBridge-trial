@@ -37,12 +37,14 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
   const [values, setValues] = useState<OwnerDishFormValues>(() =>
     initialDish ? { ...EMPTY_OWNER_DISH, ...toOwnerDishFormValues(initialDish) } : { ...EMPTY_OWNER_DISH },
   )
+  const [touched, setTouched] = useState<Set<keyof OwnerDishFormValues>>(() => new Set())
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
   function update<K extends keyof OwnerDishFormValues>(key: K, value: OwnerDishFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
+    setTouched((current) => new Set(current).add(key))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -62,6 +64,52 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
     setSaving(true)
     try {
       const payload = toOwnerDishPayload(values, restaurantName, initialDish?.sold_out === true)
+      if (initialDish) {
+        const preserve = <K extends keyof OwnerDishFormValues>(
+          formKey: K,
+          rowKey: keyof Omit<MenuItemRow, 'id'>,
+        ) => {
+          if (!touched.has(formKey)) {
+            Object.assign(payload, { [rowKey]: initialDish[rowKey] })
+          }
+        }
+
+        preserve('dishName', 'dish_name_exact')
+        preserve('nameEn', 'name_en')
+        preserve('nameZh', 'name_zh')
+        preserve('category', 'category')
+        preserve('price', 'price')
+        preserve('priceOption', 'price_option')
+        preserve('photoUrl', 'photo_url')
+        preserve('halalTag', 'halal_tag')
+        preserve('descriptionBm', 'desc_bm')
+        preserve('descriptionEn', 'desc_en')
+        preserve('descriptionZh', 'desc_zh')
+
+        if (!touched.has('priceOption') && !touched.has('priceOptionLabelBm')) {
+          payload.price_option_label = initialDish.price_option_label
+        }
+        if (!touched.has('priceOption') && !touched.has('priceOptionLabelEn')) {
+          payload.price_option_label_en = initialDish.price_option_label_en
+        }
+        if (!touched.has('priceOption') && !touched.has('priceOptionLabelZh')) {
+          payload.price_option_label_zh = initialDish.price_option_label_zh
+        }
+        if (!['priceNote', 'spiceLevel', 'vegetarian', 'takeawayPrice'].some((key) =>
+          touched.has(key as keyof OwnerDishFormValues),
+        )) {
+          payload.price_note = initialDish.price_note
+        }
+        if (!touched.has('contains') && !touched.has('additionalBm')) {
+          payload.allergens_ingredients = initialDish.allergens_ingredients
+        }
+        if (!touched.has('contains') && !touched.has('additionalEn')) {
+          payload.allergens_en = initialDish.allergens_en
+        }
+        if (!touched.has('contains') && !touched.has('additionalZh')) {
+          payload.allergens_zh = initialDish.allergens_zh
+        }
+      }
       await onSave(payload)
     } catch (error) {
       console.error('[owner] Failed to save dish:', error)
@@ -326,7 +374,7 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
 
         <div className="grid gap-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="additional-contains-bm" className={labelClass}>Bahan lain (BM) / Other contents (BM)</label>
+            <label htmlFor="additional-contains-bm" className={labelClass}>Bahan & alergen (BM) / Ingredients & allergens (BM)</label>
             <input
               id="additional-contains-bm"
               className={fieldClass}
@@ -336,7 +384,7 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="additional-contains-en" className={labelClass}>Bahan lain (EN) / Other contents (EN)</label>
+            <label htmlFor="additional-contains-en" className={labelClass}>Bahan & alergen (EN) / Ingredients & allergens (EN)</label>
             <input
               id="additional-contains-en"
               className={fieldClass}
@@ -346,7 +394,7 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="additional-contains-zh" className={labelClass}>Bahan lain (中文) / Other contents (Chinese)</label>
+            <label htmlFor="additional-contains-zh" className={labelClass}>食材与过敏原 / Ingredients & allergens (Chinese)</label>
             <input
               id="additional-contains-zh"
               className={fieldClass}

@@ -102,25 +102,23 @@ function priceInput(value: number | string | null): string {
 
 function readContainsFields(fields: Array<string | null>) {
   const contains = { ...EMPTY_CONTAINS }
-  const extraParts: string[][] = [[], [], []]
 
-  fields.forEach((field, languageIndex) => {
+  fields.forEach((field) => {
     const parts = (field ?? '').split(/[,;|]/).map((part) => part.trim()).filter(Boolean)
     for (const part of parts) {
       const normalized = part.toLowerCase()
       const match = (Object.keys(CONTAINS_ALIASES) as ContainsKey[]).find((key) =>
-        CONTAINS_ALIASES[key].some((alias) => normalized.includes(alias)),
+        CONTAINS_ALIASES[key].some((alias) => normalized === alias),
       )
       if (match) contains[match] = true
-      else extraParts[languageIndex].push(part)
     }
   })
 
   return {
     contains,
-    additionalBm: extraParts[0].join(', '),
-    additionalEn: extraParts[1].join(', '),
-    additionalZh: extraParts[2].join(', '),
+    additionalBm: nullableText(fields[0]),
+    additionalEn: nullableText(fields[1]),
+    additionalZh: nullableText(fields[2]),
   }
 }
 
@@ -176,8 +174,14 @@ function composeAllergens(
   const extra = additional
     .split(/[,;|]/)
     .map((part) => part.trim())
-    .filter(Boolean)
-  const all = [...selected, ...extra]
+    .filter(
+      (part) =>
+        Boolean(part) &&
+        !(Object.keys(CONTAINS_ALIASES) as ContainsKey[]).some((containsKey) =>
+          CONTAINS_ALIASES[containsKey].some((alias) => part.toLowerCase() === alias),
+        ),
+    )
+  const all = [...extra, ...selected]
   return all.length > 0 ? all.join(', ') : null
 }
 

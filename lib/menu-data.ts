@@ -287,6 +287,87 @@ export function getDescription(item: MenuItem, lang: Lang) {
   return en || bm || ''
 }
 
+export type DishChoice = {
+  value: string
+  label: string
+  price: number | null
+}
+
+export type DishChoiceGroup = {
+  title: string
+  choices: DishChoice[]
+}
+
+export function getDishChoiceGroup(item: MenuItem, lang: Lang): DishChoiceGroup | null {
+  const name = item.name.toLowerCase()
+  const category = item.category.toLowerCase()
+
+  if (
+    item.categoryId === 'noodles' &&
+    !/\b(maggi|bee hoon|bihun|mihun)\b/i.test(name)
+  ) {
+    return {
+      title: TRANSLATIONS[lang].chooseNoodles,
+      choices: ['Maggi', 'Mee', 'Mihun', 'Kuey Teow'].map((label) => ({
+        value: label,
+        label,
+        price: item.price,
+      })),
+    }
+  }
+
+  if (
+    item.categoryId === 'mains' &&
+    (name.includes('malabar') || (category.includes('daging') && category.includes('sotong') && category.includes('udang')))
+  ) {
+    return {
+      title: lang === 'zh' ? '选择肉类' : lang === 'bm' ? 'Pilih pilihan' : 'Choose protein',
+      choices: ['DAGING', 'SOTONG', 'UDANG'].map((label) => ({
+        value: label,
+        label,
+        price: item.price,
+      })),
+    }
+  }
+
+  const excludedBeverage =
+    /\b(canned|tin|juice|jus|shake|milkshake|smoothie|bungkus|takeaway)\b/i.test(
+      `${name} ${category} ${item.priceNote ?? ''}`,
+    )
+  if (item.categoryId !== 'beverages' || excludedBeverage) return null
+
+  const allOptionLabels = Object.values(item.priceOption?.labels ?? {}).map((label) => label.toLowerCase())
+  const secondIsHot = allOptionLabels.some((label) => ['hot', 'panas', '热'].includes(label))
+  const secondIsCold = allOptionLabels.some((label) => ['cold', 'sejuk', '冷'].includes(label))
+  const baseLabel = secondIsHot
+    ? lang === 'bm' ? 'Sejuk' : lang === 'zh' ? '冷' : 'Cold'
+    : secondIsCold
+      ? lang === 'bm' ? 'Panas' : lang === 'zh' ? '热' : 'Hot'
+      : item.priceOption
+        ? lang === 'bm' ? 'Biasa' : lang === 'zh' ? '普通' : 'Regular'
+        : lang === 'bm' ? 'Panas' : lang === 'zh' ? '热' : 'Hot'
+  const secondLabel = item.priceOption
+    ? item.priceOption.labels[lang]?.trim() ||
+      item.priceOption.labels.bm ||
+      (lang === 'bm' ? 'Sejuk' : lang === 'zh' ? '冷' : 'Cold')
+    : lang === 'bm' ? 'Sejuk' : lang === 'zh' ? '冷' : 'Cold'
+  const secondPrice = item.priceOption?.price ?? null
+  const choices: DishChoice[] = [
+    { value: 'base', label: baseLabel, price: item.price },
+  ]
+
+  if (item.priceOption) {
+    choices.push({ value: 'price-option', label: secondLabel, price: secondPrice })
+  } else if (!item.priceOption) {
+    choices.push({ value: 'cold', label: secondLabel, price: item.price })
+  }
+
+  return {
+    title: lang === 'zh' ? '选择饮品选项' : lang === 'bm' ? 'Pilih pilihan minuman' : 'Choose drink option',
+    choices,
+  }
+}
+
 export function fillTemplate(template: string, values: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '')
 }

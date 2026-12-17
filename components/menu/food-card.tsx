@@ -64,11 +64,11 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
             {desc && <p className="text-[11px] text-[#023820]/75 line-clamp-2 mt-0.5 leading-tight font-medium">{desc}</p>}
           </div>
 
-          <div className="flex items-center justify-between gap-2 mt-1.5 pt-1 border-t border-[#023820]/10">
-            <div className="min-w-0 flex flex-col">
+          <div className="mt-1.5 flex flex-col items-stretch gap-1.5 border-t border-[#023820]/10 pt-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+            <div className="flex min-w-0 flex-col">
               <span className="text-xs sm:text-sm font-black text-[#EE3F24] tracking-tight">{getPrimaryPrice(item, t)}</span>
               {optionPrice && (
-                <span className="text-[10px] text-[#023820]/70 font-semibold leading-tight truncate">{optionPrice}</span>
+                <span className="break-words text-[10px] text-[#023820]/70 font-semibold leading-tight">{optionPrice}</span>
               )}
               {typeof item.takeawayPrice === 'number' && (
                 <span className="text-[10px] text-[#023820]/70 font-semibold leading-tight">
@@ -76,9 +76,9 @@ export function FoodCard({ item, lang, t, onOpen }: Props) {
                 </span>
               )}
             </div>
-            <span className="flex items-center gap-1 text-[11px] text-[#023820] font-bold bg-[#F9A11B]/30 group-hover:bg-[#F9A11B] px-2 py-0.5 rounded-lg transition-all border border-[#F9A11B]/60 flex-shrink-0">
+            <span className="flex max-w-full items-center justify-center gap-1 whitespace-normal break-words rounded-lg border border-[#F9A11B]/60 bg-[#F9A11B]/30 px-2 py-1 text-center text-[11px] font-bold text-[#023820] transition-all group-hover:bg-[#F9A11B] sm:shrink-0">
               <span>{t.viewDetails}</span>
-              <svg className="w-3 h-3 text-[#023820]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg className="h-3 w-3 shrink-0 text-[#023820]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
               </svg>
             </span>
