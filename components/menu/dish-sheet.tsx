@@ -99,6 +99,13 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
 
         {item && (
           <>
+            <p className="py-1.5 text-center text-xs font-medium text-[#023820]/70">
+              {lang === 'bm'
+                ? 'Gambar hanya untuk tujuan ilustrasi'
+                : lang === 'zh'
+                  ? '图片仅供参考'
+                  : 'Photos are for illustration only'}
+            </p>
             <DishImage
               imageUrl={item.image}
               alt={item.name}
