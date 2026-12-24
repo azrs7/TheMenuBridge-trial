@@ -7,7 +7,7 @@ import { OwnerPageShell } from '@/components/owner/owner-page-shell'
 import { useOwnerSession } from '@/components/owner/use-owner-session'
 import { createBrowserSupabase } from '@/lib/supabase/client'
 import { MENU_ITEM_COLUMNS, type MenuItemRow } from '@/lib/menu-mapper'
-import type { OwnerDishPayload } from '@/lib/owner-dish-form'
+import type { OwnerDishUpdatePayload } from '@/lib/owner-dish-form'
 
 export default function EditOwnerDishPage() {
   const params = useParams<{ id: string }>()
@@ -54,7 +54,7 @@ export default function EditOwnerDishPage() {
     }
   }, [dishId, session.restaurant?.name, session.status])
 
-  async function saveDish(payload: OwnerDishPayload) {
+  async function saveDish(payload: OwnerDishUpdatePayload) {
     if (!session.restaurant) throw new Error('Owner restaurant is unavailable')
 
     const { data, error } = await createBrowserSupabase()

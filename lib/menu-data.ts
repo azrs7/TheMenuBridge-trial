@@ -79,6 +79,7 @@ export type MenuItem = {
   allergens_zh: string | null
   image: string
   soldOut: boolean
+  isHidden: boolean
 }
 
 export type Restaurant = { slug: string; name: string }
@@ -352,18 +353,20 @@ export function getDishChoiceGroup(item: MenuItem, lang: Lang): DishChoiceGroup 
       (lang === 'bm' ? 'Sejuk' : lang === 'zh' ? '冷' : 'Cold')
     : lang === 'bm' ? 'Sejuk' : lang === 'zh' ? '冷' : 'Cold'
   const secondPrice = item.priceOption?.price ?? null
+  if (!item.priceOption) return null
+
   const choices: DishChoice[] = [
     { value: 'base', label: baseLabel, price: item.price },
+    { value: 'price-option', label: secondLabel, price: secondPrice },
   ]
 
-  if (item.priceOption) {
-    choices.push({ value: 'price-option', label: secondLabel, price: secondPrice })
-  } else if (!item.priceOption) {
-    choices.push({ value: 'cold', label: secondLabel, price: item.price })
-  }
-
   return {
-    title: lang === 'zh' ? '选择饮品选项' : lang === 'bm' ? 'Pilih pilihan minuman' : 'Choose drink option',
+    title:
+      lang === 'zh'
+        ? '选择冷热'
+        : lang === 'bm'
+          ? 'Pilih panas atau sejuk'
+          : 'Choose hot or cold',
     choices,
   }
 }

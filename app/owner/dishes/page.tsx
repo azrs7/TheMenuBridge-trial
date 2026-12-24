@@ -28,6 +28,10 @@ export default function OwnerDishesPage() {
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [updatingIds, setUpdatingIds] = useState<Set<string>>(new Set())
+  const [actionFeedback, setActionFeedback] = useState<Record<string, string>>({})
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({})
+  const [search, setSearch] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState<CategoryId>('all')
   const restaurantName = session.restaurant?.name
 
   useEffect(() => {
@@ -46,7 +50,11 @@ export default function OwnerDishesPage() {
           .order('dish_name_exact')
           .returns<MenuItemRow[]>()
         if (error) throw error
-        if (active) setDishes((data ?? []).map(mapMenuRow))
+        if (active) {
+          const mapped = (data ?? []).map(mapMenuRow)
+          setDishes(mapped)
+          setPriceDrafts(Object.fromEntries(mapped.map((dish) => [dish.id, dish.price === null ? '' : String(dish.price)])))
+        }
       } catch (error) {
         console.error('[owner] Failed to load dishes:', error)
         if (active) setLoadError('Hidangan tidak dapat dimuatkan. / Dishes could not be loaded.')
@@ -61,14 +69,26 @@ export default function OwnerDishesPage() {
     }
   }, [restaurantName, session.status])
 
+  const filteredDishes = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    return dishes.filter((dish) => {
+      const matchesCategory = categoryFilter === 'all' || dish.categoryId === categoryFilter
+      const matchesSearch =
+        !query ||
+        [dish.name, dish.name_en, dish.name_zh, dish.category]
+          .some((value) => value?.toLowerCase().includes(query))
+      return matchesCategory && matchesSearch
+    })
+  }, [categoryFilter, dishes, search])
+
   const groups = useMemo(
     () =>
       CATEGORY_ORDER.map((categoryId) => ({
         categoryId,
         label: CATEGORY_LABELS[categoryId],
-        dishes: dishes.filter((dish) => dish.categoryId === categoryId),
+        dishes: filteredDishes.filter((dish) => dish.categoryId === categoryId),
       })).filter((group) => group.dishes.length > 0),
-    [dishes],
+    [filteredDishes],
   )
 
   async function toggleSoldOut(dish: MenuItem) {
@@ -90,9 +110,86 @@ export default function OwnerDishesPage() {
       setDishes((current) =>
         current.map((item) => (item.id === dish.id ? { ...item, soldOut: !dish.soldOut } : item)),
       )
+      setActionFeedback((current) => ({
+        ...current,
+        [dish.id]: !dish.soldOut ? 'Habis dijual / Marked sold out' : 'Tersedia / Marked available',
+      }))
     } catch (error) {
       console.error('[owner] Failed to update sold-out status:', error)
       setActionError('Status habis dijual tidak dapat dikemas kini. / Sold-out status could not be updated.')
+    } finally {
+      setUpdatingIds((current) => {
+        const next = new Set(current)
+        next.delete(dish.id)
+        return next
+      })
+    }
+  }
+
+  async function toggleHidden(dish: MenuItem) {
+    if (!session.restaurant || updatingIds.has(dish.id)) return
+    setActionError('')
+    setUpdatingIds((current) => new Set(current).add(dish.id))
+
+    try {
+      const { data, error } = await createBrowserSupabase()
+        .from('menu_items')
+        .update({ is_hidden: !dish.isHidden })
+        .eq('id', dish.id)
+        .eq('restaurant', session.restaurant.name)
+        .select('id')
+        .maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Dish was not updated for this owner')
+
+      setDishes((current) =>
+        current.map((item) => (item.id === dish.id ? { ...item, isHidden: !dish.isHidden } : item)),
+      )
+      setActionFeedback((current) => ({
+        ...current,
+        [dish.id]: dish.isHidden ? 'Dipaparkan kepada pelanggan / Shown to customers' : 'Disembunyikan / Hidden from customers',
+      }))
+    } catch (error) {
+      console.error('[owner] Failed to update dish visibility:', error)
+      setActionError('Paparan hidangan tidak dapat dikemas kini. / Dish visibility could not be updated.')
+    } finally {
+      setUpdatingIds((current) => {
+        const next = new Set(current)
+        next.delete(dish.id)
+        return next
+      })
+    }
+  }
+
+  async function savePrice(dish: MenuItem) {
+    if (!session.restaurant || updatingIds.has(dish.id)) return
+    const draft = priceDrafts[dish.id] ?? ''
+    const normalized = draft.trim()
+    const price = normalized === '' ? null : Number(normalized)
+    if (price !== null && (!Number.isFinite(price) || price < 0)) {
+      setActionFeedback((current) => ({ ...current, [dish.id]: 'Masukkan harga sifar atau lebih / Enter a non-negative price' }))
+      return
+    }
+
+    setActionError('')
+    setUpdatingIds((current) => new Set(current).add(dish.id))
+    try {
+      const { data, error } = await createBrowserSupabase()
+        .from('menu_items')
+        .update({ price })
+        .eq('id', dish.id)
+        .eq('restaurant', session.restaurant.name)
+        .select('id')
+        .maybeSingle()
+      if (error) throw error
+      if (!data) throw new Error('Dish was not updated for this owner')
+
+      setDishes((current) => current.map((item) => (item.id === dish.id ? { ...item, price } : item)))
+      setPriceDrafts((current) => ({ ...current, [dish.id]: price === null ? '' : String(price) }))
+      setActionFeedback((current) => ({ ...current, [dish.id]: 'Harga disimpan / Price saved' }))
+    } catch (error) {
+      console.error('[owner] Failed to update dish price:', error)
+      setActionError('Harga tidak dapat dikemas kini. / Price could not be updated.')
     } finally {
       setUpdatingIds((current) => {
         const next = new Set(current)
@@ -136,6 +233,43 @@ export default function OwnerDishesPage() {
             </Link>
           </div>
 
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#F9A11B]/40 bg-white/50 p-3">
+            <label htmlFor="dish-search" className="sr-only">Cari hidangan / Search dishes</label>
+            <input
+              id="dish-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari hidangan / Search dishes"
+              className="min-h-11 w-full rounded-xl border border-[#F9A11B]/50 bg-white px-3 py-2 text-sm font-medium outline-none focus:border-[#EE3F24] focus:ring-2 focus:ring-[#F9A11B]/40"
+            />
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+              <button
+                type="button"
+                aria-pressed={categoryFilter === 'all'}
+                onClick={() => setCategoryFilter('all')}
+                className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-bold ${
+                  categoryFilter === 'all' ? 'border-[#023820] bg-[#023820] text-white' : 'border-[#023820]/20 bg-white/70'
+                }`}
+              >
+                Semua / All
+              </button>
+              {CATEGORY_ORDER.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={categoryFilter === category}
+                  onClick={() => setCategoryFilter(category)}
+                  className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-bold ${
+                    categoryFilter === category ? 'border-[#023820] bg-[#023820] text-white' : 'border-[#023820]/20 bg-white/70'
+                  }`}
+                >
+                  {CATEGORY_LABELS[category]}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {loading ? (
             <div role="status" className="rounded-xl border border-[#F9A11B]/50 bg-[#FFEFCB] p-4 text-sm font-semibold">
               Memuatkan hidangan... / Loading dishes...
@@ -147,6 +281,10 @@ export default function OwnerDishesPage() {
                 Tambah hidangan pertama anda / Add your first dish
               </p>
             </div>
+          ) : filteredDishes.length === 0 ? (
+            <p className="rounded-xl border border-[#023820]/10 bg-white/50 p-4 text-sm font-semibold">
+              Tiada hidangan sepadan / No matching dishes
+            </p>
           ) : (
             <div className="flex flex-col gap-5">
               {groups.map((group) => (
@@ -200,33 +338,74 @@ export default function OwnerDishesPage() {
                                 </div>
                               </Link>
 
+                              <div className="flex shrink-0 flex-col gap-2">
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={dish.soldOut}
+                                  aria-label={`${dish.name}: Habis / Sold Out`}
+                                  disabled={updatingIds.has(dish.id)}
+                                  onClick={() => void toggleSoldOut(dish)}
+                                  className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-[#023820]/10 bg-white/65 px-2.5 py-1 text-[10px] font-bold disabled:opacity-60"
+                                >
+                                  <span>Habis / Sold Out</span>
+                                  <span className="flex items-center gap-1.5">
+                                    <span className={`relative h-5 w-9 rounded-full transition ${dish.soldOut ? 'bg-[#EE3F24]' : 'bg-[#023820]/25'}`}>
+                                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${dish.soldOut ? 'left-[18px]' : 'left-0.5'}`} />
+                                    </span>
+                                    <span className={dish.soldOut ? 'text-[#EE3F24]' : 'text-[#023820]/65'}>
+                                      {dish.soldOut ? 'Ya / On' : 'Tidak / Off'}
+                                    </span>
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={dish.isHidden}
+                                  aria-label={`${dish.name}: Hide from customers`}
+                                  disabled={updatingIds.has(dish.id)}
+                                  onClick={() => void toggleHidden(dish)}
+                                  className="min-h-11 rounded-xl border border-[#023820]/10 bg-white/65 px-2.5 py-1 text-[10px] font-bold disabled:opacity-60"
+                                >
+                                  {dish.isHidden ? 'Tunjuk / Show' : 'Sembunyi / Hide'}
+                                </button>
+                              </div>
+                            </div>
+                            {dish.isHidden && (
+                              <p className="mt-2 text-xs font-extrabold text-[#A52715]">
+                                Disembunyikan daripada pelanggan / Hidden from customers
+                              </p>
+                            )}
+                            <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-[#023820]/10 pt-3">
+                              <label htmlFor={`price-${dish.id}`} className="flex min-w-32 flex-1 flex-col gap-1 text-xs font-bold">
+                                Harga RM / Price RM
+                                <input
+                                  id={`price-${dish.id}`}
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  value={priceDrafts[dish.id] ?? ''}
+                                  onChange={(event) => {
+                                    setPriceDrafts((current) => ({ ...current, [dish.id]: event.target.value }))
+                                    setActionFeedback((current) => ({ ...current, [dish.id]: '' }))
+                                  }}
+                                  placeholder="TBA"
+                                  className="min-h-10 rounded-lg border border-[#F9A11B]/50 bg-white px-2.5 text-sm font-semibold outline-none focus:border-[#EE3F24] focus:ring-2 focus:ring-[#F9A11B]/40"
+                                />
+                              </label>
                               <button
                                 type="button"
-                                role="switch"
-                                aria-checked={dish.soldOut}
-                                aria-label={`${dish.name}: Habis / Sold Out`}
                                 disabled={updatingIds.has(dish.id)}
-                                onClick={() => void toggleSoldOut(dish)}
-                                className="flex min-h-11 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-[#023820]/10 bg-white/65 px-2.5 py-1 text-[10px] font-bold disabled:opacity-60"
+                                onClick={() => void savePrice(dish)}
+                                className="min-h-10 rounded-lg bg-[#023820] px-3 text-xs font-extrabold text-white disabled:opacity-60"
                               >
-                                <span>Habis / Sold Out</span>
-                                <span className="flex items-center gap-1.5">
-                                  <span
-                                    className={`relative h-5 w-9 rounded-full transition ${
-                                      dish.soldOut ? 'bg-[#EE3F24]' : 'bg-[#023820]/25'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${
-                                        dish.soldOut ? 'left-[18px]' : 'left-0.5'
-                                      }`}
-                                    />
-                                  </span>
-                                  <span className={dish.soldOut ? 'text-[#EE3F24]' : 'text-[#023820]/65'}>
-                                    {dish.soldOut ? 'Ya / On' : 'Tidak / Off'}
-                                  </span>
-                                </span>
+                                Simpan harga / Save price
                               </button>
+                              {actionFeedback[dish.id] && (
+                                <p role="status" className="w-full text-xs font-bold text-[#023820]">
+                                  {actionFeedback[dish.id]}
+                                </p>
+                              )}
                             </div>
                           </article>
                         </li>

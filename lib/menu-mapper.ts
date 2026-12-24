@@ -23,10 +23,11 @@ export type MenuItemRow = {
   desc_zh: string | null
   photo_url: string | null
   sold_out: boolean | null
+  is_hidden: boolean | null
 }
 
 export const MENU_ITEM_COLUMNS =
-  'id,restaurant,category,dish_name_exact,name_en,name_zh,price,price_option,price_option_label,price_option_label_en,price_option_label_zh,price_note,halal_tag,allergens_ingredients,allergens_en,allergens_zh,desc_bm,desc_en,desc_zh,photo_url,sold_out'
+  'id,restaurant,category,dish_name_exact,name_en,name_zh,price,price_option,price_option_label,price_option_label_en,price_option_label_zh,price_note,halal_tag,allergens_ingredients,allergens_en,allergens_zh,desc_bm,desc_en,desc_zh,photo_url,sold_out,is_hidden'
 
 export const PLACEHOLDER_IMAGE = '/images/menu/placeholder.svg'
 
@@ -126,5 +127,6 @@ export function mapMenuRow(row: MenuItemRow): MenuItem {
     allergens_zh: clean(row.allergens_zh), 
     image: photo ?? PLACEHOLDER_IMAGE,
     soldOut: row.sold_out === true,
+    isHidden: row.is_hidden === true,
   }
 }

@@ -33,6 +33,7 @@ export async function loadMenu(slug: string | undefined): Promise<MenuResult> {
       .from('menu_items')
       .select(MENU_ITEM_COLUMNS)
       .eq('restaurant', restaurant.restaurant)
+      .eq('is_hidden', false)
       .returns<MenuItemRow[]>()
     if (error) throw error
 

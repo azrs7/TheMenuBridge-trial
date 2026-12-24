@@ -10,17 +10,25 @@ import {
   toOwnerDishPayload,
   type OwnerDishFormValues,
   type OwnerDishPayload,
+  type OwnerDishUpdatePayload,
 } from '@/lib/owner-dish-form'
 import type { MenuItemRow } from '@/lib/menu-mapper'
 import { DishImage } from '@/components/menu/dish-image'
 
-type Props = {
-  mode: 'add' | 'edit'
+type SharedProps = {
   restaurantName: string
-  initialDish?: MenuItemRow
-  onSave: (payload: OwnerDishPayload) => Promise<void>
-  onDelete?: () => Promise<void>
 }
+type Props =
+  | (SharedProps & {
+      mode: 'add'
+      onSave: (payload: OwnerDishPayload) => Promise<void>
+    })
+  | (SharedProps & {
+      mode: 'edit'
+      initialDish: MenuItemRow
+      onSave: (payload: OwnerDishUpdatePayload) => Promise<void>
+      onDelete?: () => Promise<void>
+    })
 
 const fieldClass =
   'min-h-11 w-full rounded-xl border border-[#F9A11B]/50 bg-white/80 px-3 py-2 text-sm font-medium outline-none transition placeholder:text-[#023820]/40 focus:border-[#EE3F24] focus:ring-2 focus:ring-[#F9A11B]/40'
@@ -33,7 +41,9 @@ function isInvalidPrice(value: string) {
   return !Number.isFinite(parsed) || parsed < 0
 }
 
-export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }: Props) {
+export function DishForm(props: Props) {
+  const { mode, restaurantName } = props
+  const initialDish = props.mode === 'edit' ? props.initialDish : undefined
   const [values, setValues] = useState<OwnerDishFormValues>(() =>
     initialDish ? { ...EMPTY_OWNER_DISH, ...toOwnerDishFormValues(initialDish) } : { ...EMPTY_OWNER_DISH },
   )
@@ -64,53 +74,48 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
     setSaving(true)
     try {
       const payload = toOwnerDishPayload(values, restaurantName, initialDish?.sold_out === true)
-      if (initialDish) {
-        const preserve = <K extends keyof OwnerDishFormValues>(
-          formKey: K,
-          rowKey: keyof Omit<MenuItemRow, 'id'>,
-        ) => {
-          if (!touched.has(formKey)) {
-            Object.assign(payload, { [rowKey]: initialDish[rowKey] })
-          }
+      if (props.mode === 'edit') {
+        const updatePayload: OwnerDishUpdatePayload = {}
+        const include = (formKey: keyof OwnerDishFormValues, column: keyof OwnerDishPayload) => {
+          if (touched.has(formKey)) Object.assign(updatePayload, { [column]: payload[column] })
         }
 
-        preserve('dishName', 'dish_name_exact')
-        preserve('nameEn', 'name_en')
-        preserve('nameZh', 'name_zh')
-        preserve('category', 'category')
-        preserve('price', 'price')
-        preserve('priceOption', 'price_option')
-        preserve('photoUrl', 'photo_url')
-        preserve('halalTag', 'halal_tag')
-        preserve('descriptionBm', 'desc_bm')
-        preserve('descriptionEn', 'desc_en')
-        preserve('descriptionZh', 'desc_zh')
+        include('dishName', 'dish_name_exact')
+        include('nameEn', 'name_en')
+        include('nameZh', 'name_zh')
+        include('category', 'category')
+        include('price', 'price')
+        include('priceOption', 'price_option')
+        include('priceOptionLabelBm', 'price_option_label')
+        include('priceOptionLabelEn', 'price_option_label_en')
+        include('priceOptionLabelZh', 'price_option_label_zh')
+        include('photoUrl', 'photo_url')
+        include('halalTag', 'halal_tag')
+        include('descriptionBm', 'desc_bm')
+        include('descriptionEn', 'desc_en')
+        include('descriptionZh', 'desc_zh')
 
-        if (!touched.has('priceOption') && !touched.has('priceOptionLabelBm')) {
-          payload.price_option_label = initialDish.price_option_label
+        if (
+          ['priceNote', 'spiceLevel', 'vegetarian', 'takeawayPrice'].some((key) =>
+            touched.has(key as keyof OwnerDishFormValues),
+          )
+        ) {
+          updatePayload.price_note = payload.price_note
         }
-        if (!touched.has('priceOption') && !touched.has('priceOptionLabelEn')) {
-          payload.price_option_label_en = initialDish.price_option_label_en
+        if (touched.has('contains') || touched.has('additionalBm')) {
+          updatePayload.allergens_ingredients = payload.allergens_ingredients
         }
-        if (!touched.has('priceOption') && !touched.has('priceOptionLabelZh')) {
-          payload.price_option_label_zh = initialDish.price_option_label_zh
+        if (touched.has('contains') || touched.has('additionalEn')) {
+          updatePayload.allergens_en = payload.allergens_en
         }
-        if (!['priceNote', 'spiceLevel', 'vegetarian', 'takeawayPrice'].some((key) =>
-          touched.has(key as keyof OwnerDishFormValues),
-        )) {
-          payload.price_note = initialDish.price_note
+        if (touched.has('contains') || touched.has('additionalZh')) {
+          updatePayload.allergens_zh = payload.allergens_zh
         }
-        if (!touched.has('contains') && !touched.has('additionalBm')) {
-          payload.allergens_ingredients = initialDish.allergens_ingredients
-        }
-        if (!touched.has('contains') && !touched.has('additionalEn')) {
-          payload.allergens_en = initialDish.allergens_en
-        }
-        if (!touched.has('contains') && !touched.has('additionalZh')) {
-          payload.allergens_zh = initialDish.allergens_zh
-        }
+
+        await props.onSave(updatePayload)
+      } else {
+        await props.onSave(payload)
       }
-      await onSave(payload)
     } catch (error) {
       console.error('[owner] Failed to save dish:', error)
       setErrorMessage('Hidangan tidak dapat disimpan. Semak maklumat dan cuba lagi. / The dish could not be saved. Check the details and try again.')
@@ -120,7 +125,7 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
   }
 
   async function handleDelete() {
-    if (!onDelete) return
+    if (props.mode !== 'edit' || !props.onDelete) return
     const confirmed = window.confirm(
       'Padam hidangan ini? Tindakan ini tidak boleh dibatalkan. / Delete this dish? This action cannot be undone.',
     )
@@ -129,7 +134,7 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
     setErrorMessage('')
     setDeleting(true)
     try {
-      await onDelete()
+      await props.onDelete()
     } catch (error) {
       console.error('[owner] Failed to delete dish:', error)
       setErrorMessage('Hidangan tidak dapat dipadam. / The dish could not be deleted.')
@@ -155,87 +160,98 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="dish-name-en" className={labelClass}>Nama hidangan (EN) / Dish name (EN)</label>
-            <input
-              id="dish-name-en"
-              className={fieldClass}
-              value={values.nameEn}
-              onChange={(event) => update('nameEn', event.target.value)}
-              placeholder="Nama Inggeris / English name"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="dish-name-zh" className={labelClass}>Nama hidangan (中文) / Dish name (Chinese)</label>
-            <input
-              id="dish-name-zh"
-              className={fieldClass}
-              value={values.nameZh}
-              onChange={(event) => update('nameZh', event.target.value)}
-              placeholder="Nama Cina / Chinese name"
-            />
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="dish-category" className={labelClass}>Kategori / Category</label>
-            <select
-              id="dish-category"
-              className={fieldClass}
-              value={values.category}
-              onChange={(event) => update('category', event.target.value)}
-              required
-            >
-              <option value="">Pilih kategori / Select a category</option>
-              {values.category &&
-                !DISH_CATEGORIES.some((category) => category.value.toLowerCase() === values.category.toLowerCase()) && (
-                <option value={values.category}>{values.category} / Kategori sedia ada / Existing category</option>
-                )}
-              {DISH_CATEGORIES.map((category) => (
-                <option key={category.value} value={category.value}>{category.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="dish-photo-url" className={labelClass}>URL foto / Photo URL</label>
-            <input
-              id="dish-photo-url"
-              className={fieldClass}
-              value={values.photoUrl}
-              onChange={(event) => update('photoUrl', event.target.value)}
-              placeholder="https://... / URL foto"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 rounded-xl border border-[#023820]/10 bg-white/60 p-2.5">
-          <DishImage
-            imageUrl={values.photoUrl}
-            alt="Pratonton hidangan / Dish preview"
-            className="h-14 w-14"
-          />
-          <span className="break-all text-xs text-[#023820]/70">Pratonton foto / Photo preview</span>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="dish-category" className={labelClass}>Kategori / Category</label>
+          <select
+            id="dish-category"
+            className={fieldClass}
+            value={values.category}
+            onChange={(event) => update('category', event.target.value)}
+            required
+          >
+            <option value="">Pilih kategori / Select a category</option>
+            {values.category &&
+              !DISH_CATEGORIES.some((category) => category.value.toLowerCase() === values.category.toLowerCase()) && (
+              <option value={values.category}>{values.category} / Kategori sedia ada / Existing category</option>
+              )}
+            {DISH_CATEGORIES.map((category) => (
+              <option key={category.value} value={category.value}>{category.label}</option>
+            ))}
+          </select>
         </div>
       </section>
 
       <section className={sectionClass}>
-        <h2 className="text-base font-black">Harga / Pricing</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="dish-price" className={labelClass}>Harga biasa (RM) / Base price (RM)</label>
-            <input
-              id="dish-price"
-              className={fieldClass}
-              type="number"
-              min="0"
-              step="0.01"
-              value={values.price}
-              onChange={(event) => update('price', event.target.value)}
-              placeholder="Kosong jika TBA / Leave blank for TBA"
-            />
-          </div>
+        <h2 className="text-base font-black">Harga / Price</h2>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="dish-price" className={labelClass}>Harga biasa (RM) / Base price (RM)</label>
+          <input
+            id="dish-price"
+            className={fieldClass}
+            type="number"
+            min="0"
+            step="0.01"
+            value={values.price}
+            onChange={(event) => update('price', event.target.value)}
+            placeholder="Kosong jika TBA / Leave blank for TBA"
+          />
+        </div>
+      </section>
+
+      <details className="rounded-2xl border border-[#F9A11B]/40 bg-white/40 p-4">
+        <summary className="min-h-11 cursor-pointer py-2 text-sm font-extrabold text-[#023820]">
+          Lagi / More
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <section className={sectionClass}>
+            <h2 className="text-base font-black">Terjemahan & foto / Translations & photo</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="dish-name-en" className={labelClass}>Nama hidangan (EN) / Dish name (EN)</label>
+                <input
+                  id="dish-name-en"
+                  className={fieldClass}
+                  value={values.nameEn}
+                  onChange={(event) => update('nameEn', event.target.value)}
+                  placeholder="Nama Inggeris / English name"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="dish-name-zh" className={labelClass}>Nama hidangan (中文) / Dish name (Chinese)</label>
+                <input
+                  id="dish-name-zh"
+                  className={fieldClass}
+                  value={values.nameZh}
+                  onChange={(event) => update('nameZh', event.target.value)}
+                  placeholder="Nama Cina / Chinese name"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="dish-photo-url" className={labelClass}>URL foto / Photo URL</label>
+              <input
+                id="dish-photo-url"
+                className={fieldClass}
+                value={values.photoUrl}
+                onChange={(event) => update('photoUrl', event.target.value)}
+                placeholder="https://... / URL foto"
+              />
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-[#023820]/10 bg-white/60 p-2.5">
+              <DishImage
+                imageUrl={values.photoUrl}
+                alt="Pratonton hidangan / Dish preview"
+                className="h-14 w-14"
+              />
+              <span className="break-all text-xs text-[#023820]/70">Pratonton foto / Photo preview</span>
+            </div>
+          </section>
+
+          <section className={sectionClass}>
+            <h2 className="text-base font-black">Harga / Pricing</h2>
+            <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="dish-option-price" className={labelClass}>Harga pilihan Hot/Cold (RM) / Hot/Cold option price (RM)</label>
             <input
@@ -448,6 +464,9 @@ export function DishForm({ mode, restaurantName, initialDish, onSave, onDelete }
           />
         </div>
       </section>
+
+        </div>
+      </details>
 
       {errorMessage && (
         <p role="alert" className="rounded-xl border border-[#EE3F24]/30 bg-[#EE3F24]/10 px-3 py-2.5 text-sm font-semibold text-[#A52715]">

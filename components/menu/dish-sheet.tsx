@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   getDescription,
   getDishChoiceGroup,
@@ -27,6 +27,8 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   
   const [selectedOption, setSelectedOption] = useState('')
   const [qty, setQty] = useState(1)
+  const [choiceError, setChoiceError] = useState('')
+  const firstChoiceButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -40,6 +42,7 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   useEffect(() => {
     setSelectedOption('')
     setQty(1)
+    setChoiceError('')
   }, [item])
 
   const desc = item ? getDescription(item, lang) : ''
@@ -51,11 +54,19 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
   
   const optionPriceStr = item ? getOptionPrice(item, lang) : null
 
-  const selectedPrice = selectedChoice?.price ?? basePriceNum
+  const selectedPrice = selectedChoice ? selectedChoice.price : basePriceNum
   const finalUnitPriceStr = selectedPrice === null ? basePriceStr : formatPrice(selectedPrice)
 
   const handleAddToCart = () => {
     if (!item) return
+    if (choiceGroup && !selectedChoice) {
+      setChoiceError(choiceGroup.title)
+      firstChoiceButton.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      firstChoiceButton.current?.focus()
+      return
+    }
+
+    setChoiceError('')
     addToCart({
       menuItemId: item.id,
       name: item.name,
@@ -180,22 +191,34 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
             {choiceGroup && (
               <div className="bg-white/60 p-3 rounded-xl border border-[#023820]/10 mb-3">
                 <h4 className="font-bold text-[#023820] text-sm mb-2">{choiceGroup.title}</h4>
-                <div className="flex flex-wrap gap-2">
-                  {choiceGroup.choices.map((opt) => (
+                <div className="grid grid-cols-2 gap-2">
+                  {choiceGroup.choices.map((opt, index) => (
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() => setSelectedOption(opt.value)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                      ref={index === 0 ? firstChoiceButton : undefined}
+                      onClick={() => {
+                        setSelectedOption(opt.value)
+                        setChoiceError('')
+                      }}
+                      className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-3 py-2 text-sm font-extrabold transition-all border ${
                         selectedOption === opt.value
-                          ? 'bg-[#EE3F24] text-white border-transparent'
-                          : 'bg-transparent text-[#023820] border-[#023820]/20 hover:border-[#EE3F24]'
+                          ? 'bg-[#EE3F24] text-white border-[#EE3F24]'
+                          : 'bg-white/70 text-[#023820] border-[#023820]/20 hover:border-[#EE3F24]'
                       }`}
                     >
-                      {opt.label}
+                      <span>{opt.label}</span>
+                      <span className="text-xs font-bold">
+                        {opt.price === null ? t.priceTba : formatPrice(opt.price)}
+                      </span>
                     </button>
                   ))}
                 </div>
+                {choiceError && (
+                  <p role="alert" className="mt-2 text-center text-sm font-extrabold text-[#A52715]">
+                    {choiceError}
+                  </p>
+                )}
               </div>
             )}
 
@@ -224,16 +247,14 @@ export function DishSheet({ item, open, lang, t, onClose }: Props) {
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={!item || item.soldOut || Boolean(choiceGroup && !selectedChoice)}
+          disabled={!item || item.soldOut}
           tabIndex={open ? 0 : -1}
           className="w-full py-3 rounded-xl bg-[#EE3F24] hover:bg-[#EE3F24]/90 text-[#FFEFCB] font-extrabold text-sm shadow-md transition transform active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          {choiceGroup && !selectedChoice
-            ? lang === 'bm' ? 'Sila pilih pilihan dahulu' : lang === 'zh' ? '请先选择选项' : 'Please select an option'
-            : t.cartAddButton}
+          {t.cartAddButton}
         </button>
       </div>
     </div>

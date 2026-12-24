@@ -12,12 +12,10 @@ type Props = {
   restaurant: Restaurant
   items: MenuItem[]
   initialLang?: Lang
-  tableNumber?: string
 }
 
 const COPY: Record<Lang, {
   title: string
-  table: string
   back: string
   showStaff: string
   item: string
@@ -38,7 +36,6 @@ const COPY: Record<Lang, {
 }> = {
   en: {
     title: 'Order summary',
-    table: 'Table',
     back: 'Back to menu',
     showStaff: 'Show this list to staff',
     item: 'item',
@@ -59,7 +56,6 @@ const COPY: Record<Lang, {
   },
   bm: {
     title: 'Ringkasan pesanan',
-    table: 'Meja',
     back: 'Kembali ke menu',
     showStaff: 'Tunjukkan senarai ini kepada kakitangan',
     item: 'hidangan',
@@ -80,7 +76,6 @@ const COPY: Record<Lang, {
   },
   zh: {
     title: '订单摘要',
-    table: '桌号',
     back: '返回菜单',
     showStaff: '请将此清单出示给工作人员',
     item: '道餐品',
@@ -101,18 +96,16 @@ const COPY: Record<Lang, {
   },
 }
 
-export function OrderSummary({ restaurant, items, initialLang = 'en', tableNumber }: Props) {
+export function OrderSummary({ restaurant, items, initialLang = 'en' }: Props) {
   const [lang, setLang] = useMenuLanguage(initialLang)
   const { cart, hydrated, updateQty, removeFromCart, refreshCartImages } = useCart()
   const t = COPY[lang]
-  const tableText = tableNumber ? `${t.table} ${tableNumber}` : ''
   const total = cart.reduce((sum, item) => {
     const unitPrice = getCartItemUnitPrice(item)
     return sum + (unitPrice ?? 0) * item.qty
   }, 0)
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0)
   const backParams = new URLSearchParams({ restaurant: restaurant.slug, lang })
-  if (tableNumber) backParams.set('table', tableNumber)
   const backHref = `/?${backParams.toString()}`
 
   useEffect(() => {
@@ -178,11 +171,6 @@ export function OrderSummary({ restaurant, items, initialLang = 'en', tableNumbe
                   ? `${totalQty} ${lang === 'en' && totalQty === 1 ? t.item : t.items}`
                   : t.loading}
               </span>
-              {tableNumber && (
-                <span className="inline-flex min-h-7 items-center rounded-full border border-[#F9A11B]/60 bg-[#023820] px-3 py-1 text-xs font-extrabold text-[#FFEFCB]">
-                  {tableText}
-                </span>
-              )}
               <span className="text-xs font-medium text-[#FFEFCB]/85">{t.showStaff}</span>
             </div>
           </header>

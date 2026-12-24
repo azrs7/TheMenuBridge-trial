@@ -48,7 +48,8 @@ export type OwnerDishFormValues = {
   descriptionZh: string
 }
 
-export type OwnerDishPayload = Omit<MenuItemRow, 'id'>
+export type OwnerDishPayload = Omit<MenuItemRow, 'id' | 'is_hidden'>
+export type OwnerDishUpdatePayload = Partial<OwnerDishPayload>
 
 const EMPTY_CONTAINS: ContainsValues = {
   seafood: false,
